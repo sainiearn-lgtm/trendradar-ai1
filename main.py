@@ -905,15 +905,18 @@ def is_temporary_gemini_error(exc: Exception) -> bool:
     )
 
 
-async def _generate_with_one_key(genai, api_key: str, model: str, prompt: str):
+async def _generate_with_one_key(genai, api_key: str, model: str, prompt: str, config=None):
     client = genai.Client(api_key=api_key)
+    request = {"model": model, "contents": prompt}
+    if config is not None:
+        request["config"] = config
     return await asyncio.wait_for(
-        asyncio.to_thread(client.models.generate_content, model=model, contents=prompt),
+        asyncio.to_thread(client.models.generate_content, **request),
         timeout=GEMINI_TIMEOUT,
     )
 
 
-async def generate_with_key_fallback(prompt: str):
+async def generate_with_key_fallback(prompt: str, config=None):
     """Try configured Gemini keys/models and briefly retry temporary service errors."""
     from google import genai
 
@@ -932,7 +935,7 @@ async def generate_with_key_fallback(prompt: str):
                         model, key_index, attempt, GEMINI_MAX_RETRIES,
                     )
                     response = await _generate_with_one_key(
-                        genai, api_key, model, prompt
+                        genai, api_key, model, prompt, config=config
                     )
                     return response, model, key_index
 
@@ -1068,56 +1071,104 @@ Topic: {payload.topic}
 Target duration: about {payload.duration} seconds.
 Language: {payload.language}
 
-Return ONLY one valid JSON object, with no markdown fences or text outside JSON.
-Required JSON shape:
+Return one valid JSON object matching this schema:
 {{
   "video_title": "short title",
-  "script": "complete spoken narration as plain text; creator records it later",
+  "script": "complete spoken narration in plain text",
   "scenes": [
     {{
       "scene_number": 1,
       "duration_seconds": 12,
       "narration": "exact narration covered by this scene",
       "visual_description": "specific visible subject, action and composition",
-      "visual_type": "image|diagram|infographic|map|chart|illustration",
+      "visual_type": "image",
       "motion": "specific movement such as orbit, zoom, pan, particles, arrows or reveal",
-      "on_screen_text": "very short label, or empty string",
-      "image_search_query": "concrete searchable visual query for this exact scene",
+      "on_screen_text": "very short label",
+      "image_search_query": "concrete searchable visual query",
       "transition": "short transition into next scene"
     }}
   ]
 }}
 
 Rules:
-- Create 5 to 9 scenes, with durations adding up to {payload.duration} seconds (within 2 seconds).
-- Each scene must visually explain a distinct part of the topic. Do not create generic title cards or text-only slides.
-- Name concrete visible objects, environments, actions, diagrams and relationships. A viewer should understand the scene with sound off.
-- Match every scene to the niche and topic. For black holes, show scientifically relevant visuals such as a black hole, accretion disk, gravitational lensing, star tidal stretching and event horizon where appropriate.
-- Use diagrams and infographics when they explain a mechanism better than a stock photo.
-- Keep on-screen text to 2–6 words. No paragraphs on screen.
-- Make narration coherent, accurate, engaging and suitable for the requested duration. Do not invent statistics or unsupported claims.
+- Create 5 to 9 scenes, with durations adding up to approximately {payload.duration} seconds.
+- Each scene must visually explain a distinct part of the topic. Never create text-only slides or generic title cards.
+- Describe concrete visible objects, environments, actions and diagrams so the scene is understandable without sound.
+- Match every scene to the niche and topic. For black holes, use relevant visuals such as a black hole, accretion disk, gravitational lensing, star tidal stretching and event horizon where appropriate.
+- Keep on-screen text to 2–6 words. No paragraphs.
+- Narration must be coherent, accurate, engaging and in {payload.language}. Do not invent statistics.
 - No presenter, avatar, voice generation or music.
-- Output valid JSON only."""
+- Return JSON only. Do not wrap it in markdown."""
 
     try:
-        response, used_model, used_key_slot = await generate_with_key_fallback(prompt)
+        from google import genai
+        from google.genai import types
+
+        json_config = types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.5,
+        )
+        response, used_model, used_key_slot = await generate_with_key_fallback(
+            prompt, config=json_config
+        )
         raw = (response.text or "").strip()
         if not raw:
-            raise RuntimeError("Gemini returned an empty animation plan.")
-        fence = chr(96) * 3
-        cleaned = raw
-        if cleaned.startswith(fence):
-            cleaned = cleaned.split("\n", 1)[-1]
-            if cleaned.endswith(fence):
-                cleaned = cleaned[:-len(fence)]
-        start, end = cleaned.find("{"), cleaned.rfind("}")
-        if start < 0 or end <= start:
-            raise ValueError("Gemini did not return a JSON scene plan.")
-        plan = json.loads(cleaned[start:end + 1])
-        script = html.unescape(re.sub(r"<[^>]*>", " ", str(plan.get("script", "") or ""))).strip()[:12000]
+            raise ValueError("Gemini returned an empty response. Check model availability and output token limits.")
+
+        def parse_plan_json(text_value: str):
+            candidate = text_value.strip()
+            fence = chr(96) * 3
+            if candidate.startswith(fence):
+                candidate = candidate.split("\n", 1)[-1]
+                if candidate.endswith(fence):
+                    candidate = candidate[:-len(fence)]
+            first = candidate.find("{")
+            last = candidate.rfind("}")
+            if first < 0 or last <= first:
+                raise ValueError("Gemini response did not contain a complete JSON object.")
+            json_text = candidate[first:last + 1]
+            try:
+                return json.loads(json_text)
+            except json.JSONDecodeError:
+                # Common model formatting issue: trailing commas before } or ].
+                repaired = re.sub(r",\s*([}\]])", r"\1", json_text)
+                return json.loads(repaired)
+
+        try:
+            plan = parse_plan_json(raw)
+        except (ValueError, json.JSONDecodeError) as parse_error:
+            logger.warning(
+                "Animation plan JSON parse failed for model %s (response chars=%s): %s",
+                used_model, len(raw), parse_error,
+            )
+            repair_prompt = f"""Convert the following AI-generated animation plan into valid JSON only.
+Do not invent or remove the meaning. Preserve the complete script and all scenes.
+Required top-level keys: video_title, script, scenes.
+Each scene must contain: scene_number, duration_seconds, narration, visual_description, visual_type, motion, on_screen_text, image_search_query, transition.
+Return a complete JSON object, no markdown.
+
+Malformed response:
+{raw[:18000]}"""
+            repair_response, repair_model, repair_key_slot = await generate_with_key_fallback(
+                repair_prompt, config=json_config
+            )
+            repaired_raw = (repair_response.text or "").strip()
+            if not repaired_raw:
+                raise ValueError("Gemini's JSON repair response was empty.") from parse_error
+            plan = parse_plan_json(repaired_raw)
+            used_model = repair_model
+            used_key_slot = repair_key_slot
+
+        if not isinstance(plan, dict):
+            raise ValueError("Gemini returned JSON, but its top level was not an object.")
+
+        script_value = plan.get("script", "")
+        if isinstance(script_value, list):
+            script_value = "\n".join(str(part) for part in script_value)
+        script = html.unescape(re.sub(r"<[^>]*>", " ", str(script_value or ""))).strip()[:12000]
         scenes = plan.get("scenes")
         if not script or not isinstance(scenes, list) or not 3 <= len(scenes) <= 10:
-            raise ValueError("The generated scene plan is incomplete.")
+            raise ValueError("The AI response is missing its script or contains an invalid scenes list.")
 
         normalized = []
         for index, scene in enumerate(scenes):
@@ -1128,9 +1179,10 @@ Rules:
             if not visual or not narration:
                 continue
             try:
-                seconds = max(3, min(40, int(scene.get("duration_seconds", 0))))
+                seconds = int(float(scene.get("duration_seconds", 0)))
             except (TypeError, ValueError):
                 seconds = 0
+            seconds = max(3, min(40, seconds or 10))
             normalized.append({
                 "scene_number": index + 1,
                 "duration_seconds": seconds,
@@ -1143,11 +1195,9 @@ Rules:
                 "transition": clean_text(scene.get("transition", "smooth cut"), 100),
             })
         if not 3 <= len(normalized) <= 10:
-            raise ValueError("Not enough usable visual scenes were generated.")
+            raise ValueError("Gemini returned scenes, but fewer than three had usable visual descriptions and narration.")
 
         total = sum(item["duration_seconds"] for item in normalized)
-        if total <= 0:
-            raise ValueError("Scene durations are invalid.")
         scaled = []
         remaining = payload.duration
         for index, item in enumerate(normalized):
@@ -1160,7 +1210,10 @@ Rules:
                 remaining -= seconds
             scaled.append({**item, "duration_seconds": seconds})
 
-        logger.info("Animation plan generated using model %s and key slot %s", used_model, used_key_slot)
+        logger.info(
+            "Animation plan generated: model=%s key_slot=%s scenes=%s duration=%s",
+            used_model, used_key_slot, len(scaled), sum(x["duration_seconds"] for x in scaled),
+        )
         return {
             "video_title": clean_text(plan.get("video_title", payload.topic), 180),
             "niche": payload.niche,
@@ -1172,15 +1225,30 @@ Rules:
             "scene_count": len(scaled),
             "model": used_model,
         }
-    except asyncio.TimeoutError:
+    except asyncio.TimeoutError as exc:
         logger.exception("Animation planning timed out")
-        raise HTTPException(status_code=504, detail="AI scene planning is taking too long. Please try again.")
+        raise HTTPException(status_code=504, detail="Gemini timed out while creating the scene plan. Please retry after a moment.") from exc
     except HTTPException:
         raise
     except Exception as exc:
-        logger.exception("Animation scene planning failed")
-        raise HTTPException(status_code=502, detail="AI could not create a valid scene plan. Please try again.") from exc
-
+        logger.exception("Animation planning failed (%s): %s", type(exc).__name__, exc)
+        message = str(exc).lower()
+        if any(term in message for term in ("429", "quota", "resource_exhausted", "rate limit")):
+            detail = "Gemini quota or rate limit reached. Wait and try again, or check the Google AI Studio quota."
+            status_code = 429
+        elif any(term in message for term in ("401", "403", "api key", "permission denied", "unauthorized")):
+            detail = "Gemini API key or model permission problem. Check GEMINI_API_KEY in Render."
+            status_code = 503
+        elif "not found" in message or "404" in message or "unsupported" in message:
+            detail = "Configured Gemini model is unavailable for this API key. Check GEMINI_MODEL in Render."
+            status_code = 503
+        elif isinstance(exc, (ValueError, json.JSONDecodeError)):
+            detail = "Gemini returned an incomplete scene plan. Please regenerate once."
+            status_code = 502
+        else:
+            detail = "Animation planning failed due to a Gemini/API error. Check Render logs for the detailed cause."
+            status_code = 502
+        raise HTTPException(status_code=status_code, detail=detail) from exc
 
 
 @app.get("/api/video-research")
