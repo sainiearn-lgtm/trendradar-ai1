@@ -294,6 +294,14 @@
     .studio-mode:disabled { opacity:.55; }
     @media(max-width:700px) { .studio-actions > button { flex:1 1 100%; } .studio-output { padding:14px; } }
 
+  
+    .studio-scene-preview{display:grid;gap:10px;margin-top:14px}
+    .studio-scene-card{padding:12px;border:1px solid var(--border,#dbe3ec);border-radius:12px;background:var(--card,#fff);color:var(--text,#172033)}
+    .studio-scene-card strong{display:block;margin-bottom:5px}
+    .studio-scene-card p{margin:5px 0;font-size:13px;line-height:1.45}
+    .studio-scene-meta{font-size:11px;opacity:.72}
+    .studio-script-preview{white-space:pre-wrap;line-height:1.55;padding:12px;border-radius:12px;background:rgba(80,120,160,.08);font-size:13px}
+
   </style>
 </head>
 <body>
@@ -493,17 +501,9 @@
       <div class="studio-kicker">Mobile-first · Silent video creator</div>
       <h2 id="animationStudioTitle">Animation Studio</h2>
       <p class="studio-intro">Apna niche aur topic chuno. 1–2 minute ki vertical video ke liye visual style select karo. Voiceover aur final editing tum khud kar sakte ho.</p>
-      <div class="studio-grid" role="group" aria-label="Choose animation mode">
-        <button class="studio-mode" id="animationMode3d" type="button" aria-pressed="false">
-          <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=900&q=80" alt="Stylized 3D animated scene" loading="lazy">
-          <strong>Mode 1 · 3D Story Animation</strong>
-          <small>Coming in the next phase. Choose Presenter mode below to create a video now.</small>
-        </button>
-        <button class="studio-mode" id="animationModePresenter" type="button" aria-pressed="true">
-          <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80" alt="Presenter and graphics workspace" loading="lazy">
-          <strong>Mode 2 · Presenter + Motion Graphics</strong>
-          <small>Presenter-style layout, topic visuals, animated text, charts and transitions.</small>
-        </button>
+      <div class="studio-note">
+        <strong>AI Animated Explainer · Silent output</strong>
+        <small>AI script + topic-based scene plan. No presenter, no voice. You will add your own presenter and voice later while editing.</small>
       </div>
       <div class="studio-form">
         <input class="studio-field" id="animationNiche" maxlength="80" placeholder="Your niche (e.g. Technology, History, Education)" aria-label="Your niche">
@@ -515,21 +515,22 @@
         <input class="studio-field" id="animationTopic" maxlength="180" placeholder="Video topic (e.g. How black holes work)" aria-label="Video topic" style="grid-column:1/-1">
       </div>
       <button class="btn studio-submit" id="animationPrepareBtn" type="button">Prepare video brief</button>
-      <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Choose a mode and enter your niche and topic.</div>
+      <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Niche aur topic enter karke AI Scene Plan banayein.</div>
+      <div id="animationScenePreview" class="studio-scene-preview" aria-live="polite"></div>
       <div class="studio-output" id="animationOutput">
         <div class="studio-output-head">
           <div><strong>Silent video output</strong><small>9:16 vertical · no voice · browser rendering on your phone</small></div>
           <span class="studio-live-dot">● Local render</span>
         </div>
         <div class="studio-actions">
-          <button class="btn" id="animationGenerateBtn" type="button">Create silent video</button>
+          <button class="btn" id="animationGenerateBtn" type="button" disabled>Video rendering · Phase 3</button>
           <button class="btn secondary" id="animationCancelBtn" type="button" disabled>Cancel</button>
         </div>
         <div class="studio-progress" id="animationProgress" aria-hidden="true"><span id="animationProgressBar"></span></div>
-        <div class="studio-status" id="animationRenderStatus" role="status" aria-live="polite">Presenter mode select karke niche aur topic enter karein, phir Create silent video dabayein.</div>
+        <div class="studio-status" id="animationRenderStatus" role="status" aria-live="polite">Phase 1 creates the AI script and scene plan. Visual asset generation and video export arrive in later phases.</div>
         <video id="animationPreview" class="animation-preview" controls playsinline hidden></video>
         <a id="animationDownload" class="btn secondary animation-download" hidden>⬇ Download silent video</a>
-        <p class="studio-note">Video aapke browser mein render hoti hai. Screen on rakhein. Phone ki speed aur browser support ke hisaab se MP4 ya WebM file milegi.</p>
+        <p class="studio-note">Abhi Phase 1 mein AI script aur scene plan preview hoga. Actual visual generation aur silent video export agle phases mein add honge.</p>
       </div>
     </section>
 
@@ -2285,8 +2286,6 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
 
   // Animation Studio Phase 2 — presenter + motion graphics, rendered locally and silently.
   (() => {
-    const mode3d = $("animationMode3d");
-    const modePresenter = $("animationModePresenter");
     const prepare = $("animationPrepareBtn");
     const generate = $("animationGenerateBtn");
     const cancel = $("animationCancelBtn");
@@ -2295,24 +2294,16 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
     const progressBar = $("animationProgressBar");
     const preview = $("animationPreview");
     const download = $("animationDownload");
-    if (!mode3d || !modePresenter || !prepare || !generate || !status || !renderStatus) return;
+    const scenePreview = $("animationScenePreview");
+    if (!prepare || !generate || !status || !renderStatus || !scenePreview) return;
 
-    let selectedMode = "presenter";
+    // Phase 1 prepares the AI narration and structured scene plan only.
+    const selectedMode = "silent-animation";
     let renderCancelled = false;
     let outputUrl = null;
-    const setMode = mode => {
-      selectedMode = mode;
-      mode3d.setAttribute("aria-pressed", String(mode === "3d"));
-      modePresenter.setAttribute("aria-pressed", String(mode === "presenter"));
-      status.textContent = mode === "3d"
-        ? "3D Story Animation selected. Is mode ka rendering agle phase mein add hoga."
-        : "Presenter + Motion Graphics selected. Aap silent video bana sakte hain.";
-      generate.disabled = mode !== "presenter";
-      generate.textContent = mode === "presenter" ? "Create silent video" : "3D mode coming in next phase";
-    };
-    mode3d.addEventListener("click", () => setMode("3d"));
-    modePresenter.addEventListener("click", () => setMode("presenter"));
-    setMode("presenter");
+    let currentAnimationPlan = null;
+    generate.disabled = true;
+    cancel.disabled = true;
 
     const getBrief = () => {
       const niche = $("animationNiche").value.trim();
@@ -2322,11 +2313,65 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       if (![60,90,120].includes(duration)) throw new Error("Duration 1, 1.5 ya 2 minute select karein.");
       return {niche, topic, duration};
     };
-    prepare.addEventListener("click", () => {
+
+    function showAnimationPlan(plan) {
+      scenePreview.replaceChildren();
+      const scriptTitle = document.createElement("strong");
+      scriptTitle.textContent = "AI narration script";
+      const script = document.createElement("div");
+      script.className = "studio-script-preview";
+      script.textContent = plan.script || "";
+      scenePreview.append(scriptTitle, script);
+
+      const heading = document.createElement("strong");
+      heading.textContent = "Scene-by-scene visual plan · " + plan.scene_count + " scenes";
+      scenePreview.append(heading);
+      (plan.scenes || []).forEach(scene => {
+        const card = document.createElement("article");
+        card.className = "studio-scene-card";
+        const title = document.createElement("strong");
+        title.textContent = "Scene " + scene.scene_number + " · " + scene.duration_seconds + " sec";
+        const visual = document.createElement("p");
+        visual.textContent = "What audience sees: " + scene.visual_description;
+        const motion = document.createElement("p");
+        motion.textContent = "Animation: " + scene.motion;
+        const narration = document.createElement("p");
+        narration.textContent = "Narration: " + scene.narration;
+        const query = document.createElement("p");
+        query.textContent = "Visual search: " + (scene.image_search_query || "Will be prepared in Phase 2");
+        const meta = document.createElement("div");
+        meta.className = "studio-scene-meta";
+        meta.textContent = "Visual type: " + scene.visual_type + (scene.on_screen_text ? " · Screen label: " + scene.on_screen_text : "");
+        card.append(title, visual, motion, narration, query, meta);
+        scenePreview.append(card);
+      });
+    }
+
+    prepare.addEventListener("click", async () => {
+      let brief;
+      try { brief = getBrief(); }
+      catch (error) { status.textContent = error.message; return; }
+      prepare.disabled = true;
+      prepare.textContent = "AI script aur scenes bana raha hai…";
+      status.textContent = "Gemini topic samajhkar narration aur topic-specific visual scenes plan kar raha hai. Thoda waqt lag sakta hai.";
+      scenePreview.replaceChildren();
+      currentAnimationPlan = null;
       try {
-        const b = getBrief();
-        status.textContent = "Video brief ready · " + b.niche + " · " + b.topic + " · " + b.duration + " sec. Ab Presenter mode mein Create silent video dabayein.";
-      } catch (e) { status.textContent = e.message; }
+        const plan = await readJson(await fetch(apiUrl("/api/animation/plan"), {
+          method: "POST",
+          headers: {"Content-Type":"application/json", "Accept":"application/json"},
+          body: JSON.stringify({niche:brief.niche, topic:brief.topic, duration:brief.duration, language:"Hindi"})
+        }));
+        currentAnimationPlan = plan;
+        showAnimationPlan(plan);
+        status.textContent = "AI plan ready · " + plan.scene_count + " scenes · " + plan.duration + " seconds. Phase 1 complete.";
+        renderStatus.textContent = "Scene plan ready. Phase 2 will create the actual scene visuals; Phase 3 will compose and export the silent video.";
+      } catch (error) {
+        status.textContent = "AI plan nahi ban paya: " + error.message;
+      } finally {
+        prepare.disabled = false;
+        prepare.textContent = "Regenerate AI script + scene plan";
+      }
     });
 
     function roundedRect(ctx, x, y, w, h, radius) {
@@ -2406,7 +2451,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       ];
     }
     async function renderSilentVideo() {
-      if(selectedMode!=="presenter") throw new Error("Pehle Presenter + Motion Graphics mode select karein.");
+      throw new Error("Video rendering Phase 3 mein enable hoga. Abhi AI script aur scene plan preview available hai.");
       const brief=getBrief();
       if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("Is browser mein video recording supported nahi hai. Android Chrome ka latest version try karein.");
       if(!MediaRecorder.isTypeSupported("video/webm") && !MediaRecorder.isTypeSupported("video/mp4")) throw new Error("Browser MP4/WebM recording support nahi deta.");
