@@ -860,6 +860,36 @@ class ScriptRequest(BaseModel):
         return value
 
 
+
+class AnimationPlanRequest(BaseModel):
+    niche: str = Field(min_length=2, max_length=80)
+    topic: str = Field(min_length=2, max_length=180)
+    duration: int = Field(default=90, ge=60, le=120)
+    language: str = Field(default="Hindi")
+
+    @field_validator("niche", "topic")
+    @classmethod
+    def clean_animation_text(cls, value: str) -> str:
+        cleaned = clean_text(value, 180)
+        if len(cleaned) < 2:
+            raise ValueError("Please enter a meaningful niche and topic.")
+        return cleaned
+
+    @field_validator("duration")
+    @classmethod
+    def validate_animation_duration(cls, value: int) -> int:
+        if value not in {60, 90, 120}:
+            raise ValueError("Animation duration must be 60, 90, or 120 seconds.")
+        return value
+
+    @field_validator("language")
+    @classmethod
+    def validate_animation_language(cls, value: str) -> str:
+        if value not in {"Hindi", "Hinglish", "English"}:
+            raise ValueError("Language must be Hindi, Hinglish, or English.")
+        return value
+
+
 def is_temporary_gemini_error(exc: Exception) -> bool:
     status = getattr(exc, "status_code", None)
     if status is None:
