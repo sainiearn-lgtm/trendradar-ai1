@@ -1114,7 +1114,7 @@ Rules:
         if start < 0 or end <= start:
             raise ValueError("Gemini did not return a JSON scene plan.")
         plan = json.loads(cleaned[start:end + 1])
-        script = clean_text(plan.get("script", ""), 12000)
+        script = html.unescape(re.sub(r"<[^>]*>", " ", str(plan.get("script", "") or ""))).strip()[:12000]
         scenes = plan.get("scenes")
         if not script or not isinstance(scenes, list) or not 3 <= len(scenes) <= 10:
             raise ValueError("The generated scene plan is incomplete.")
@@ -1154,7 +1154,9 @@ Rules:
             if index == len(normalized) - 1:
                 seconds = remaining
             else:
-                seconds = max(3, round(item["duration_seconds"] * payload.duration / total))
+                minimum_for_later = 3 * (len(normalized) - index - 1)
+                proposed = round(item["duration_seconds"] * payload.duration / total)
+                seconds = min(max(3, proposed), max(3, remaining - minimum_for_later))
                 remaining -= seconds
             scaled.append({**item, "duration_seconds": seconds})
 
