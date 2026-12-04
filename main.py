@@ -1055,6 +1055,132 @@ Do not invent statistics, quotes, breaking-news claims, or factual specifics. If
         ) from exc
 
 
+@app.post("/api/animation/plan")
+async def create_animation_plan(payload: AnimationPlanRequest):
+    """Generate narration and a topic-specific scene plan for Animation Studio."""
+    if not GEMINI_API_KEYS:
+        raise HTTPException(status_code=503, detail="AI animation planning is not configured. Add GEMINI_API_KEY to Render.")
+
+    prompt = f"""You are a professional educational explainer-video writer and visual scene director.
+Create a silent vertical 9:16 explainer video plan.
+Niche: {payload.niche}
+Topic: {payload.topic}
+Target duration: about {payload.duration} seconds.
+Language: {payload.language}
+
+Return ONLY one valid JSON object, with no markdown fences or text outside JSON.
+Required JSON shape:
+{{
+  "video_title": "short title",
+  "script": "complete spoken narration as plain text; creator records it later",
+  "scenes": [
+    {{
+      "scene_number": 1,
+      "duration_seconds": 12,
+      "narration": "exact narration covered by this scene",
+      "visual_description": "specific visible subject, action and composition",
+      "visual_type": "image|diagram|infographic|map|chart|illustration",
+      "motion": "specific movement such as orbit, zoom, pan, particles, arrows or reveal",
+      "on_screen_text": "very short label, or empty string",
+      "image_search_query": "concrete searchable visual query for this exact scene",
+      "transition": "short transition into next scene"
+    }}
+  ]
+}}
+
+Rules:
+- Create 5 to 9 scenes, with durations adding up to {payload.duration} seconds (within 2 seconds).
+- Each scene must visually explain a distinct part of the topic. Do not create generic title cards or text-only slides.
+- Name concrete visible objects, environments, actions, diagrams and relationships. A viewer should understand the scene with sound off.
+- Match every scene to the niche and topic. For black holes, show scientifically relevant visuals such as a black hole, accretion disk, gravitational lensing, star tidal stretching and event horizon where appropriate.
+- Use diagrams and infographics when they explain a mechanism better than a stock photo.
+- Keep on-screen text to 2–6 words. No paragraphs on screen.
+- Make narration coherent, accurate, engaging and suitable for the requested duration. Do not invent statistics or unsupported claims.
+- No presenter, avatar, voice generation or music.
+- Output valid JSON only."""
+
+    try:
+        response, used_model, used_key_slot = await generate_with_key_fallback(prompt)
+        raw = (response.text or "").strip()
+        if not raw:
+            raise RuntimeError("Gemini returned an empty animation plan.")
+        fence = chr(96) * 3
+        cleaned = raw
+        if cleaned.startswith(fence):
+            cleaned = cleaned.split("\n", 1)[-1]
+            if cleaned.endswith(fence):
+                cleaned = cleaned[:-len(fence)]
+        start, end = cleaned.find("{"), cleaned.rfind("}")
+        if start < 0 or end <= start:
+            raise ValueError("Gemini did not return a JSON scene plan.")
+        plan = json.loads(cleaned[start:end + 1])
+        script = clean_text(plan.get("script", ""), 12000)
+        scenes = plan.get("scenes")
+        if not script or not isinstance(scenes, list) or not 3 <= len(scenes) <= 10:
+            raise ValueError("The generated scene plan is incomplete.")
+
+        normalized = []
+        for index, scene in enumerate(scenes):
+            if not isinstance(scene, dict):
+                continue
+            visual = clean_text(scene.get("visual_description", ""), 900)
+            narration = clean_text(scene.get("narration", ""), 1200)
+            if not visual or not narration:
+                continue
+            try:
+                seconds = max(3, min(40, int(scene.get("duration_seconds", 0))))
+            except (TypeError, ValueError):
+                seconds = 0
+            normalized.append({
+                "scene_number": index + 1,
+                "duration_seconds": seconds,
+                "narration": narration,
+                "visual_description": visual,
+                "visual_type": clean_text(scene.get("visual_type", "illustration"), 40),
+                "motion": clean_text(scene.get("motion", "slow camera zoom"), 240),
+                "on_screen_text": clean_text(scene.get("on_screen_text", ""), 80),
+                "image_search_query": clean_text(scene.get("image_search_query", ""), 240),
+                "transition": clean_text(scene.get("transition", "smooth cut"), 100),
+            })
+        if not 3 <= len(normalized) <= 10:
+            raise ValueError("Not enough usable visual scenes were generated.")
+
+        total = sum(item["duration_seconds"] for item in normalized)
+        if total <= 0:
+            raise ValueError("Scene durations are invalid.")
+        scaled = []
+        remaining = payload.duration
+        for index, item in enumerate(normalized):
+            if index == len(normalized) - 1:
+                seconds = remaining
+            else:
+                seconds = max(3, round(item["duration_seconds"] * payload.duration / total))
+                remaining -= seconds
+            scaled.append({**item, "duration_seconds": seconds})
+
+        logger.info("Animation plan generated using model %s and key slot %s", used_model, used_key_slot)
+        return {
+            "video_title": clean_text(plan.get("video_title", payload.topic), 180),
+            "niche": payload.niche,
+            "topic": payload.topic,
+            "duration": payload.duration,
+            "language": payload.language,
+            "script": script,
+            "scenes": scaled,
+            "scene_count": len(scaled),
+            "model": used_model,
+        }
+    except asyncio.TimeoutError:
+        logger.exception("Animation planning timed out")
+        raise HTTPException(status_code=504, detail="AI scene planning is taking too long. Please try again.")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Animation scene planning failed")
+        raise HTTPException(status_code=502, detail="AI could not create a valid scene plan. Please try again.") from exc
+
+
+
 @app.get("/api/video-research")
 async def video_research(
     q: str = "India",
