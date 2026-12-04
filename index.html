@@ -28,7 +28,37 @@
     "url": "https://trendradar-ai1.onrender.com/",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
-  </script>
+  
+  // Animation Studio Phase 1: mode selection and local brief validation only.
+  (() => {
+    const mode3d = document.getElementById("animationMode3d");
+    const modePresenter = document.getElementById("animationModePresenter");
+    const status = document.getElementById("animationStudioStatus");
+    const prepare = document.getElementById("animationPrepareBtn");
+    if (!mode3d || !modePresenter || !status || !prepare) return;
+    let selectedMode = "3d";
+    const chooseMode = (mode) => {
+      selectedMode = mode;
+      mode3d.setAttribute("aria-pressed", String(mode === "3d"));
+      modePresenter.setAttribute("aria-pressed", String(mode === "presenter"));
+      status.textContent = mode === "3d" ? "3D Story Animation selected." : "Presenter + Motion Graphics selected.";
+    };
+    mode3d.addEventListener("click", () => chooseMode("3d"));
+    modePresenter.addEventListener("click", () => chooseMode("presenter"));
+    prepare.addEventListener("click", () => {
+      const niche = (document.getElementById("animationNiche").value || "").trim();
+      const topic = (document.getElementById("animationTopic").value || "").trim();
+      const duration = document.getElementById("animationDuration").value;
+      if (!niche || !topic) {
+        status.textContent = "Please enter both your niche and video topic.";
+        return;
+      }
+      const modeName = selectedMode === "3d" ? "3D Story Animation" : "Presenter + Motion Graphics";
+      status.textContent = "Brief ready: " + modeName + " · " + duration + " seconds · " + niche + " · " + topic + ". Actual video generation will be connected in the next implementation phase.";
+    });
+  })();
+
+</script>
   <style>
     :root {
       --bg: #0b1424; --panel: #14243a; --panel2: #1a2e49;
@@ -254,6 +284,29 @@
     }
     html { scroll-behavior:smooth; scroll-padding-top:90px; }
 
+
+    /* Animation Studio — Phase 1 UI only */
+    .animation-studio { margin-top:22px; padding:clamp(16px,3vw,24px); border:1px solid rgba(101,238,224,.28); border-radius:20px; background:linear-gradient(145deg,rgba(20,36,58,.96),rgba(17,31,51,.96)); box-shadow:var(--shadow); }
+    .animation-studio .studio-kicker { color:var(--cyan); font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+    .animation-studio h2 { margin:5px 0 7px; font-size:clamp(23px,4vw,32px); }
+    .animation-studio .studio-intro { color:var(--muted); max-width:760px; margin:0 0 18px; }
+    .animation-studio .studio-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .animation-studio .studio-mode { display:flex; flex-direction:column; gap:10px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.035); color:var(--text); text-align:left; cursor:pointer; }
+    .animation-studio .studio-mode[aria-pressed="true"] { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(101,238,224,.14); background:rgba(101,238,224,.07); }
+    .animation-studio .studio-mode img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:#17263a; }
+    .animation-studio .studio-mode strong { font-size:16px; }
+    .animation-studio .studio-mode small { color:var(--muted); line-height:1.45; }
+    .animation-studio .studio-form { display:grid; grid-template-columns:1fr 180px; gap:12px; margin-top:18px; }
+    .animation-studio .studio-field { width:100%; min-width:0; padding:12px 13px; color:var(--text); background:#102039; border:1px solid var(--line); border-radius:10px; }
+    .animation-studio .studio-field::placeholder { color:#9eafc5; }
+    .animation-studio .studio-submit { margin-top:12px; }
+    .animation-studio .studio-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+    .animation-studio .studio-status { min-height:22px; margin-top:12px; color:var(--cyan); font-size:13px; }
+    @media(max-width:680px) {
+      .animation-studio .studio-grid { grid-template-columns:1fr; }
+      .animation-studio .studio-form { grid-template-columns:1fr; }
+      .animation-studio .studio-mode { padding:12px; }
+    }
   </style>
 </head>
 <body>
@@ -277,6 +330,7 @@
     <button class="side-link" type="button" data-target="videoResearch"><span>▶</span>Viral Video Research</button>
     <button class="side-link" type="button" data-target="studio"><span>✦</span>AI Script Studio</button>
     <button class="side-link" type="button" data-target="visualTools"><span>🎬</span>Video Maker</button>
+    <button class="side-link" type="button" data-target="animationStudio"><span>🎞</span>Animation Studio</button>
   </aside>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <main id="pageTop">
@@ -447,6 +501,37 @@
         </div>
       </div>
     </section>
+
+    <section class="animation-studio" id="animationStudio" aria-labelledby="animationStudioTitle">
+      <div class="studio-kicker">Mobile-first · Silent video creator</div>
+      <h2 id="animationStudioTitle">Animation Studio</h2>
+      <p class="studio-intro">Apna niche aur topic chuno. 1–2 minute ki vertical video ke liye visual style select karo. Voiceover aur final editing tum khud kar sakte ho.</p>
+      <div class="studio-grid" role="group" aria-label="Choose animation mode">
+        <button class="studio-mode" id="animationMode3d" type="button" aria-pressed="true">
+          <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=900&q=80" alt="Stylized 3D animated scene" loading="lazy">
+          <strong>Mode 1 · 3D Story Animation</strong>
+          <small>Story-based scenes, 3D characters, movement and cinematic camera effects.</small>
+        </button>
+        <button class="studio-mode" id="animationModePresenter" type="button" aria-pressed="false">
+          <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80" alt="Presenter and graphics workspace" loading="lazy">
+          <strong>Mode 2 · Presenter + Motion Graphics</strong>
+          <small>Presenter-style layout, topic visuals, animated text, charts and transitions.</small>
+        </button>
+      </div>
+      <div class="studio-form">
+        <input class="studio-field" id="animationNiche" maxlength="80" placeholder="Your niche (e.g. Technology, History, Education)" aria-label="Your niche">
+        <select class="studio-field" id="animationDuration" aria-label="Video duration">
+          <option value="60">1 minute</option>
+          <option value="90" selected>90 seconds</option>
+          <option value="120">2 minutes</option>
+        </select>
+        <input class="studio-field" id="animationTopic" maxlength="180" placeholder="Video topic (e.g. How black holes work)" aria-label="Video topic" style="grid-column:1/-1">
+      </div>
+      <button class="btn studio-submit" id="animationPrepareBtn" type="button">Prepare video brief</button>
+      <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Choose a mode and enter your niche and topic.</div>
+      <p class="studio-note">Output target: 9:16 vertical · silent video · no AI voice. Phase 1 sets up the mobile interface only; actual animation generation and MP4 export will be added in later phases.</p>
+    </section>
+
     <footer>TrendRadar AI · Built with public trend sources and Google Gemini · Keep your API keys on the server.</footer>
   </main>
 
