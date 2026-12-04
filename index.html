@@ -29,35 +29,6 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
   
-  // Animation Studio Phase 1: mode selection and local brief validation only.
-  (() => {
-    const mode3d = document.getElementById("animationMode3d");
-    const modePresenter = document.getElementById("animationModePresenter");
-    const status = document.getElementById("animationStudioStatus");
-    const prepare = document.getElementById("animationPrepareBtn");
-    if (!mode3d || !modePresenter || !status || !prepare) return;
-    let selectedMode = "3d";
-    const chooseMode = (mode) => {
-      selectedMode = mode;
-      mode3d.setAttribute("aria-pressed", String(mode === "3d"));
-      modePresenter.setAttribute("aria-pressed", String(mode === "presenter"));
-      status.textContent = mode === "3d" ? "3D Story Animation selected." : "Presenter + Motion Graphics selected.";
-    };
-    mode3d.addEventListener("click", () => chooseMode("3d"));
-    modePresenter.addEventListener("click", () => chooseMode("presenter"));
-    prepare.addEventListener("click", () => {
-      const niche = (document.getElementById("animationNiche").value || "").trim();
-      const topic = (document.getElementById("animationTopic").value || "").trim();
-      const duration = document.getElementById("animationDuration").value;
-      if (!niche || !topic) {
-        status.textContent = "Please enter both your niche and video topic.";
-        return;
-      }
-      const modeName = selectedMode === "3d" ? "3D Story Animation" : "Presenter + Motion Graphics";
-      status.textContent = "Brief ready: " + modeName + " · " + duration + " seconds · " + niche + " · " + topic + ". Actual video generation will be connected in the next implementation phase.";
-    });
-  })();
-
 </script>
   <style>
     :root {
@@ -307,6 +278,22 @@
       .animation-studio .studio-form { grid-template-columns:1fr; }
       .animation-studio .studio-mode { padding:12px; }
     }
+
+    /* Animation Studio Phase 2: lightweight, silent canvas renderer */
+    .studio-output { margin-top:20px; padding:18px; border:1px solid #c9eeea; border-radius:16px; background:linear-gradient(145deg,#f8fdfd,#f1f7ff); }
+    .studio-output-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .studio-output-head strong,.studio-output-head small { display:block; color:#17263b; }
+    .studio-output-head small { color:#64748b; font-size:11px; margin-top:3px; }
+    .studio-live-dot { color:#168653; font-size:11px; font-weight:800; }
+    .studio-actions { display:flex; gap:9px; flex-wrap:wrap; }
+    .studio-progress { height:7px; overflow:hidden; background:#dfe9f2; border-radius:20px; margin-top:14px; }
+    .studio-progress span { display:block; width:0; height:100%; background:linear-gradient(90deg,#17aaa2,#548de0); transition:width .2s linear; }
+    .animation-preview { display:block; width:min(100%,270px); max-height:480px; margin:14px auto 0; border-radius:14px; background:#101827; box-shadow:0 8px 24px rgba(25,45,70,.14); }
+    .animation-download { display:inline-block; margin-top:12px; text-decoration:none; }
+    .studio-mode[aria-pressed="true"] { border-color:#078f91; box-shadow:0 0 0 3px rgba(7,143,145,.12); }
+    .studio-mode:disabled { opacity:.55; }
+    @media(max-width:700px) { .studio-actions > button { flex:1 1 100%; } .studio-output { padding:14px; } }
+
   </style>
 </head>
 <body>
@@ -529,7 +516,21 @@
       </div>
       <button class="btn studio-submit" id="animationPrepareBtn" type="button">Prepare video brief</button>
       <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Choose a mode and enter your niche and topic.</div>
-      <p class="studio-note">Output target: 9:16 vertical · silent video · no AI voice. Phase 1 sets up the mobile interface only; actual animation generation and MP4 export will be added in later phases.</p>
+      <div class="studio-output" id="animationOutput">
+        <div class="studio-output-head">
+          <div><strong>Silent video output</strong><small>9:16 vertical · no voice · browser rendering on your phone</small></div>
+          <span class="studio-live-dot">● Local render</span>
+        </div>
+        <div class="studio-actions">
+          <button class="btn" id="animationGenerateBtn" type="button">Create silent video</button>
+          <button class="btn secondary" id="animationCancelBtn" type="button" disabled>Cancel</button>
+        </div>
+        <div class="studio-progress" id="animationProgress" aria-hidden="true"><span id="animationProgressBar"></span></div>
+        <div class="studio-status" id="animationRenderStatus" role="status" aria-live="polite">Presenter mode select karke niche aur topic enter karein, phir Create silent video dabayein.</div>
+        <video id="animationPreview" class="animation-preview" controls playsinline hidden></video>
+        <a id="animationDownload" class="btn secondary animation-download" hidden>⬇ Download silent video</a>
+        <p class="studio-note">Video aapke browser mein render hoti hai. Screen on rakhein. Phone ki speed aur browser support ke hisaab se MP4 ya WebM file milegi.</p>
+      </div>
     </section>
 
     <footer>TrendRadar AI · Built with public trend sources and Google Gemini · Keep your API keys on the server.</footer>
@@ -2281,6 +2282,190 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
   });
 
   loadTrends();
+
+  // Animation Studio Phase 2 — presenter + motion graphics, rendered locally and silently.
+  (() => {
+    const mode3d = $("animationMode3d");
+    const modePresenter = $("animationModePresenter");
+    const prepare = $("animationPrepareBtn");
+    const generate = $("animationGenerateBtn");
+    const cancel = $("animationCancelBtn");
+    const status = $("animationStudioStatus");
+    const renderStatus = $("animationRenderStatus");
+    const progressBar = $("animationProgressBar");
+    const preview = $("animationPreview");
+    const download = $("animationDownload");
+    if (!mode3d || !modePresenter || !prepare || !generate || !status || !renderStatus) return;
+
+    let selectedMode = "3d";
+    let renderCancelled = false;
+    let outputUrl = null;
+    const setMode = mode => {
+      selectedMode = mode;
+      mode3d.setAttribute("aria-pressed", String(mode === "3d"));
+      modePresenter.setAttribute("aria-pressed", String(mode === "presenter"));
+      status.textContent = mode === "3d"
+        ? "3D Story Animation selected. Is mode ka rendering agle phase mein add hoga."
+        : "Presenter + Motion Graphics selected. Aap silent video bana sakte hain.";
+      generate.disabled = mode !== "presenter";
+      generate.textContent = mode === "presenter" ? "Create silent video" : "3D mode coming in next phase";
+    };
+    mode3d.addEventListener("click", () => setMode("3d"));
+    modePresenter.addEventListener("click", () => setMode("presenter"));
+    setMode("3d");
+
+    const getBrief = () => {
+      const niche = $("animationNiche").value.trim();
+      const topic = $("animationTopic").value.trim();
+      const duration = Number($("animationDuration").value);
+      if (!niche || !topic) throw new Error("Apna niche aur video topic dono enter karein.");
+      if (![60,90,120].includes(duration)) throw new Error("Duration 1, 1.5 ya 2 minute select karein.");
+      return {niche, topic, duration};
+    };
+    prepare.addEventListener("click", () => {
+      try {
+        const b = getBrief();
+        status.textContent = "Video brief ready · " + b.niche + " · " + b.topic + " · " + b.duration + " sec. Ab Presenter mode mein Create silent video dabayein.";
+      } catch (e) { status.textContent = e.message; }
+    });
+
+    function roundedRect(ctx, x, y, w, h, radius) {
+      const r = Math.min(radius, w/2, h/2);
+      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+      ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r);
+      ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+    function wrapText(ctx, text, maxWidth, maxLines=3) {
+      const words = String(text).split(/\s+/);
+      const lines=[]; let line="";
+      for (const word of words) {
+        const next = line ? line+" "+word : word;
+        if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line=word; }
+        else line=next;
+      }
+      if (line) lines.push(line);
+      if (lines.length > maxLines) { lines.length=maxLines; lines[maxLines-1]=lines[maxLines-1].replace(/[.…]*$/,"")+"…"; }
+      return lines;
+    }
+    function drawScene(ctx, w, h, brief, scene, sceneIndex, totalScenes, t) {
+      const p = Math.max(0, Math.min(1, t));
+      const pulse = .5 + .5*Math.sin(t*2.4);
+      const hue = [178,207,224,194,215,186][sceneIndex%6];
+      const bg = ctx.createLinearGradient(0,0,w,h);
+      bg.addColorStop(0, "hsl("+hue+",55%,16%)");
+      bg.addColorStop(1, "hsl("+(hue+34)+",60%,8%)");
+      ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+      // Soft moving graphic orbs.
+      for(let i=0;i<5;i++){
+        const x=w*(.12+i*.21)+Math.sin(t*.7+i)*w*.035;
+        const y=h*(.18+(i%3)*.25)+Math.cos(t*.6+i)*h*.025;
+        const radius=w*(.055+(i%2)*.025);
+        const glow=ctx.createRadialGradient(x,y,0,x,y,radius*2.8);
+        glow.addColorStop(0,"hsla("+(hue+i*13)+",90%,68%,.20)");
+        glow.addColorStop(1,"hsla("+(hue+i*13)+",90%,60%,0)");
+        ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(x,y,radius*2.8,0,Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle="rgba(255,255,255,.08)"; roundedRect(ctx,34,42,w-68,52,18); ctx.fill();
+      ctx.fillStyle="#8ff5e8"; ctx.font="bold 19px Arial"; ctx.fillText("TRENDRADAR  /  "+brief.niche.toUpperCase().slice(0,24),52,75);
+      ctx.fillStyle="rgba(255,255,255,.55)"; ctx.font="bold 16px Arial"; ctx.fillText("VISUAL STORY  "+String(sceneIndex+1).padStart(2,"0")+" / "+totalScenes,42,145);
+      const cardY=h*.30 + Math.sin(t*1.3)*7;
+      ctx.save(); ctx.translate(w/2,cardY); ctx.rotate(Math.sin(t*.8)*.008);
+      ctx.fillStyle="rgba(255,255,255,.10)"; roundedRect(ctx,-w*.405,-h*.105,w*.81,h*.28,26); ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2; roundedRect(ctx,-w*.405,-h*.105,w*.81,h*.28,26); ctx.stroke();
+      ctx.restore();
+      ctx.textAlign="center";
+      ctx.fillStyle="#8ff5e8"; ctx.font="bold 24px Arial"; ctx.fillText(scene.kicker,w/2,h*.29);
+      ctx.fillStyle="#fff"; ctx.font="800 46px Arial, 'Noto Sans Devanagari', sans-serif";
+      const titleLines=wrapText(ctx,scene.title,w*.78,3);
+      titleLines.forEach((line,i)=>ctx.fillText(line,w/2,h*.39+i*59));
+      ctx.fillStyle="rgba(255,255,255,.78)"; ctx.font="24px Arial, 'Noto Sans Devanagari', sans-serif";
+      const subLines=wrapText(ctx,scene.body,w*.76,3);
+      subLines.forEach((line,i)=>ctx.fillText(line,w/2,h*.61+i*38));
+      // Animated progress motif and scene marker.
+      const barW=w*.70, barY=h*.82;
+      ctx.fillStyle="rgba(255,255,255,.18)"; roundedRect(ctx,(w-barW)/2,barY,barW,9,8); ctx.fill();
+      ctx.fillStyle="#8ff5e8"; roundedRect(ctx,(w-barW)/2,barY,barW*Math.max(.04,p),9,8); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.7)"; ctx.font="18px Arial"; ctx.fillText("TOPIC  ·  "+brief.topic.slice(0,38),w/2,h*.88);
+      ctx.fillStyle="rgba(255,255,255,.42)"; ctx.font="15px Arial"; ctx.fillText("Silent visuals · Add your own voice after download",w/2,h*.94);
+      ctx.textAlign="left";
+      // Entrance glow.
+      if(p<.18){ctx.fillStyle="rgba(255,255,255,"+((.18-p)*.65)+")";ctx.fillRect(0,0,w,h);}
+      void pulse;
+    }
+    function makeScenes(brief) {
+      const topic=brief.topic;
+      return [
+        {kicker:"TODAY'S TOPIC",title:topic,body:"A simple visual introduction to "+topic+"."},
+        {kicker:"START WITH THE BASICS",title:"What is it?",body:"Understand the core idea behind "+topic+" step by step."},
+        {kicker:"LOOK CLOSER",title:"The bigger picture",body:"Connect the key points and see how they fit together."},
+        {kicker:"WHY IT MATTERS",title:"Real-world relevance",body:"Explore where "+topic+" connects with everyday life and your niche."},
+        {kicker:"KEY TAKEAWAY",title:"Remember this",body:"Keep the main idea clear, useful and easy to explain."},
+        {kicker:"YOUR TURN",title:"What do you think?",body:"Share your perspective and follow for more "+brief.niche+" stories."}
+      ];
+    }
+    async function renderSilentVideo() {
+      if(selectedMode!=="presenter") throw new Error("Pehle Presenter + Motion Graphics mode select karein.");
+      const brief=getBrief();
+      if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("Is browser mein video recording supported nahi hai. Android Chrome ka latest version try karein.");
+      if(!MediaRecorder.isTypeSupported("video/webm") && !MediaRecorder.isTypeSupported("video/mp4")) throw new Error("Browser MP4/WebM recording support nahi deta.");
+      renderCancelled=false; generate.disabled=true; cancel.disabled=false;
+      download.hidden=true; preview.hidden=true; progressBar.style.width="0%";
+      renderStatus.textContent="Canvas prepare ho raha hai… phone par screen on rakhein.";
+      const canvas=document.createElement("canvas"); canvas.width=540; canvas.height=960;
+      const ctx=canvas.getContext("2d",{alpha:false});
+      if(!ctx) throw new Error("Canvas start nahi ho paya.");
+      const scenes=makeScenes(brief);
+      const sceneDuration=brief.duration/scenes.length;
+      const stream=canvas.captureStream(24);
+      const mime=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+      const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:3500000}:undefined);
+      const chunks=[];
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Browser recording failed. Please retry."));});
+      const started=performance.now();
+      const paint=()=>{
+        const elapsed=Math.min((performance.now()-started)/1000,brief.duration);
+        const index=Math.min(scenes.length-1,Math.floor(elapsed/sceneDuration));
+        const local=(elapsed-index*sceneDuration)/sceneDuration;
+        drawScene(ctx,canvas.width,canvas.height,brief,scenes[index],index,scenes.length,local);
+        progressBar.style.width=(elapsed/brief.duration*100).toFixed(1)+"%";
+        renderStatus.textContent="Silent video render ho rahi hai… "+Math.floor(elapsed/brief.duration*100)+"%";
+        return elapsed;
+      };
+      try {
+        paint(); recorder.start(500);
+        await new Promise((resolve,reject)=>{
+          const tick=()=>{
+            if(renderCancelled){if(recorder.state!=="inactive")recorder.stop();reject(new Error("Video render cancel kar di gayi."));return;}
+            const elapsed=paint();
+            if(elapsed>=brief.duration){if(recorder.state!=="inactive")recorder.stop();resolve();return;}
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        await stopped;
+        const blob=new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"});
+        if(!blob.size) throw new Error("Video file empty bani. Dobara try karein.");
+        if(outputUrl) URL.revokeObjectURL(outputUrl);
+        outputUrl=URL.createObjectURL(blob);
+        const ext=blob.type.includes("mp4")?"mp4":"webm";
+        preview.src=outputUrl; preview.hidden=false;
+        download.href=outputUrl; download.download="trendradar-silent-video."+ext;
+        download.textContent="⬇ Download silent "+ext.toUpperCase(); download.hidden=false;
+        renderStatus.textContent="Video ready! "+brief.duration+" sec · "+ext.toUpperCase()+" · bina voice ke. Preview karke download karein.";
+        progressBar.style.width="100%";
+      } finally {
+        stream.getTracks().forEach(track=>track.stop());
+        generate.disabled=selectedMode!=="presenter"; cancel.disabled=true;
+      }
+    }
+    generate.addEventListener("click",async()=>{
+      try{await renderSilentVideo();}
+      catch(e){renderStatus.textContent=e.message||"Video create nahi ho payi.";generate.disabled=selectedMode!=="presenter";cancel.disabled=true;}
+    });
+    cancel.addEventListener("click",()=>{renderCancelled=true;cancel.disabled=true;renderStatus.textContent="Render cancel ho raha hai…";});
+  })();
+
 </script>
 </body>
 </html>
