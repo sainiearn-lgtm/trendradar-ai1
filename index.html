@@ -494,12 +494,12 @@
       <h2 id="animationStudioTitle">Animation Studio</h2>
       <p class="studio-intro">Apna niche aur topic chuno. 1–2 minute ki vertical video ke liye visual style select karo. Voiceover aur final editing tum khud kar sakte ho.</p>
       <div class="studio-grid" role="group" aria-label="Choose animation mode">
-        <button class="studio-mode" id="animationMode3d" type="button" aria-pressed="true">
+        <button class="studio-mode" id="animationMode3d" type="button" aria-pressed="false">
           <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=900&q=80" alt="Stylized 3D animated scene" loading="lazy">
           <strong>Mode 1 · 3D Story Animation</strong>
-          <small>Story-based scenes, 3D characters, movement and cinematic camera effects.</small>
+          <small>Coming in the next phase. Choose Presenter mode below to create a video now.</small>
         </button>
-        <button class="studio-mode" id="animationModePresenter" type="button" aria-pressed="false">
+        <button class="studio-mode" id="animationModePresenter" type="button" aria-pressed="true">
           <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80" alt="Presenter and graphics workspace" loading="lazy">
           <strong>Mode 2 · Presenter + Motion Graphics</strong>
           <small>Presenter-style layout, topic visuals, animated text, charts and transitions.</small>
@@ -2297,7 +2297,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
     const download = $("animationDownload");
     if (!mode3d || !modePresenter || !prepare || !generate || !status || !renderStatus) return;
 
-    let selectedMode = "3d";
+    let selectedMode = "presenter";
     let renderCancelled = false;
     let outputUrl = null;
     const setMode = mode => {
@@ -2312,7 +2312,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
     };
     mode3d.addEventListener("click", () => setMode("3d"));
     modePresenter.addEventListener("click", () => setMode("presenter"));
-    setMode("3d");
+    setMode("presenter");
 
     const getBrief = () => {
       const niche = $("animationNiche").value.trim();
@@ -2385,7 +2385,8 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       const barW=w*.70, barY=h*.82;
       ctx.fillStyle="rgba(255,255,255,.18)"; roundedRect(ctx,(w-barW)/2,barY,barW,9,8); ctx.fill();
       ctx.fillStyle="#8ff5e8"; roundedRect(ctx,(w-barW)/2,barY,barW*Math.max(.04,p),9,8); ctx.fill();
-      ctx.fillStyle="rgba(255,255,255,.7)"; ctx.font="18px Arial"; ctx.fillText("TOPIC  ·  "+brief.topic.slice(0,38),w/2,h*.88);
+      ctx.fillStyle="rgba(255,255,255,.82)"; ctx.font="bold 18px Arial, 'Noto Sans Devanagari', sans-serif"; ctx.fillText("NICHE  ·  "+brief.niche.slice(0,30),w/2,h*.865);
+      ctx.fillStyle="rgba(255,255,255,.7)"; ctx.font="17px Arial, 'Noto Sans Devanagari', sans-serif"; ctx.fillText("TOPIC  ·  "+brief.topic.slice(0,38),w/2,h*.90);
       ctx.fillStyle="rgba(255,255,255,.42)"; ctx.font="15px Arial"; ctx.fillText("Silent visuals · Add your own voice after download",w/2,h*.94);
       ctx.textAlign="left";
       // Entrance glow.
@@ -2393,14 +2394,15 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       void pulse;
     }
     function makeScenes(brief) {
-      const topic=brief.topic;
+      const topic=brief.topic.trim();
+      const niche=brief.niche.trim();
       return [
-        {kicker:"TODAY'S TOPIC",title:topic,body:"A simple visual introduction to "+topic+"."},
-        {kicker:"START WITH THE BASICS",title:"What is it?",body:"Understand the core idea behind "+topic+" step by step."},
-        {kicker:"LOOK CLOSER",title:"The bigger picture",body:"Connect the key points and see how they fit together."},
-        {kicker:"WHY IT MATTERS",title:"Real-world relevance",body:"Explore where "+topic+" connects with everyday life and your niche."},
-        {kicker:"KEY TAKEAWAY",title:"Remember this",body:"Keep the main idea clear, useful and easy to explain."},
-        {kicker:"YOUR TURN",title:"What do you think?",body:"Share your perspective and follow for more "+brief.niche+" stories."}
+        {kicker:"YOUR "+niche.toUpperCase()+" STORY",title:topic,body:"Aaj hum "+topic+" ko simple aur interesting tareeke se samjhenge."},
+        {kicker:"SCENE 02 · INTRODUCTION",title:"Sabse pehle samjhein",body:topic+" kya hai, aur "+niche+" mein iska kya connection hai?"},
+        {kicker:"SCENE 03 · MAIN IDEA",title:"Main concept",body:topic+" ke sabse important point ko step by step samjhein."},
+        {kicker:"SCENE 04 · WHY IT MATTERS",title:"Ye zaroori kyun hai?",body:"Real life mein "+topic+" ka use aur iska impact dekhein."},
+        {kicker:"SCENE 05 · QUICK RECAP",title:"3 baatein yaad rakhein",body:topic+" ka core idea, iska importance aur ek useful takeaway."},
+        {kicker:"SCENE 06 · ENDING",title:"Aapki kya rai hai?",body:niche+" ki aisi hi stories ke liye apna opinion share karein aur follow karein."}
       ];
     }
     async function renderSilentVideo() {
