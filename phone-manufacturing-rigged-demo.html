@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TrendRadar AI · Rigged Animation Demo</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#091522;color:#eef6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif;display:flex;min-height:100vh;justify-content:center}.app{width:min(100%,520px);padding:14px;display:flex;flex-direction:column;gap:12px}.top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:11px;letter-spacing:.12em;color:#74d8dc}.stage{width:100%;aspect-ratio:9/16;border:1px solid #27445a;border-radius:18px;overflow:hidden;background:#10283a;box-shadow:0 16px 50px #0007}svg{display:block;width:100%;height:100%}.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}button{border:1px solid #35556b;border-radius:12px;padding:12px 8px;background:#18364b;color:#fff;font-weight:650;font-size:14px}button.primary{background:#087f88;border-color:#1bb5b4}.bar{height:7px;background:#1b3447;border-radius:9px;overflow:hidden}.fill{height:100%;width:0;background:#50d5c7}.meta{display:flex;justify-content:space-between;color:#a8bdcc;font-size:12px}.note{font-size:12px;line-height:1.5;color:#9fb5c5}.steps{display:flex;gap:5px;flex-wrap:wrap}.step{font-size:10px;border:1px solid #29485e;border-radius:99px;padding:5px 8px;color:#9bb4c5}.step.active{background:#13515a;color:#d8ffff;border-color:#2c9d9b}
+</style>
+</head>
+<body><main class="app">
+<div class="top"><div><div class="tag">TREND RADAR AI · ANIMATION STUDIO</div><strong>Phone manufacturing — rig test</strong></div><span class="tag">9:16 · SILENT</span></div>
+<div class="stage"><svg id="scene" viewBox="0 0 720 1280" role="img" aria-label="Animated phone manufacturing process">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#23475a"/><stop offset="1" stop-color="#102638"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#496477"/><stop offset="1" stop-color="#263d50"/></linearGradient>
+ <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#a6eced"/><stop offset="1" stop-color="#377d9b"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="720" height="1280" fill="url(#wall)"/><g id="windows"><rect x="38" y="100" width="190" height="210" rx="12" fill="#8bd3db" opacity=".15"/><path d="M133 100v210M38 205h190" stroke="#8bd3db" opacity=".2" stroke-width="6"/><rect x="492" y="100" width="190" height="210" rx="12" fill="#8bd3db" opacity=".15"/><path d="M587 100v210M492 205h190" stroke="#8bd3db" opacity=".2" stroke-width="6"/></g>
+<path d="M0 830H720V1280H0Z" fill="url(#floor)"/><path d="M0 830H720" stroke="#88a9b9" stroke-width="5"/>
+<g id="machine"><rect x="390" y="500" width="260" height="330" rx="22" fill="#526f80" stroke="#a7c6d1" stroke-width="7"/><rect x="420" y="535" width="200" height="130" rx="12" fill="#102c3f" stroke="#9bbbc8" stroke-width="5"/><circle cx="520" cy="600" r="35" fill="#1c6875"/><circle cx="520" cy="600" r="13" fill="#8de3d9"/><rect x="430" y="700" width="180" height="78" rx="9" fill="#243f52"/><g id="machine-light"><circle cx="458" cy="740" r="12" fill="#59e0b9"/><circle cx="500" cy="740" r="12" fill="#e7c66b"/></g><path d="M390 830h260" stroke="#b7d1d9" stroke-width="12"/></g>
+<g id="conveyor"><rect x="35" y="825" width="650" height="55" rx="12" fill="#263f50" stroke="#a4bdc9" stroke-width="5"/><g id="rollers"></g><path d="M35 815H685" stroke="#c5d5db" stroke-width="8"/></g>
+<g id="board" transform="translate(220 780)"><rect x="-65" y="-38" width="130" height="76" rx="8" fill="#267b62" stroke="#8bd9b4" stroke-width="5"/><path d="M-50 -20h25v-10h30v20h40M-48 20h22v-12h20v20h35" stroke="#d7c46e" stroke-width="4" fill="none"/><rect x="-18" y="-16" width="38" height="32" rx="4" fill="#263b4a" stroke="#d8c77a" stroke-width="3"/><text x="0" y="6" fill="#fff" font-size="13" text-anchor="middle">CPU</text></g>
+<g id="phone" transform="translate(525 790)" opacity="0"><rect x="-48" y="-88" width="96" height="176" rx="17" fill="#17232e" stroke="#c6e5ed" stroke-width="6"/><rect x="-39" y="-76" width="78" height="150" rx="10" fill="url(#screen)"/><circle cx="0" cy="81" r="4" fill="#d7e7ec"/></g>
+<g id="parts"><g id="chip" transform="translate(90 780)"><rect x="-25" y="-20" width="50" height="40" rx="5" fill="#d4b96b" stroke="#fff0b5" stroke-width="3"/><path d="M-34 -12h9m-9 12h9m-9 12h9m59 -24h9m-9 12h9m-9 12h9" stroke="#e6d18d" stroke-width="4"/></g><g id="battery" transform="translate(110 780)" opacity="0"><rect x="-28" y="-42" width="56" height="84" rx="8" fill="#2e4353" stroke="#d6e5e9" stroke-width="4"/><rect x="-13" y="-48" width="26" height="7" rx="2" fill="#d6e5e9"/><text x="0" y="6" text-anchor="middle" font-size="12" fill="#fff">Li-ion</text></g><g id="display" transform="translate(110 780)" opacity="0"><rect x="-40" y="-65" width="80" height="130" rx="8" fill="#162d42" stroke="#a7e8e8" stroke-width="5"/><rect x="-33" y="-58" width="66" height="116" rx="5" fill="url(#screen)"/></g></g>
+<g id="worker" transform="translate(130 820)">
+ <ellipse cx="0" cy="0" rx="55" ry="13" fill="#091521" opacity=".4" filter="url(#shadow)"/>
+ <g id="legs"><path id="leg1" d="M-13 -105L-18 -50L-32 -8" stroke="#243b55" stroke-width="22" stroke-linecap="round" fill="none"/><path id="leg2" d="M13 -105L20 -50L32 -8" stroke="#243b55" stroke-width="22" stroke-linecap="round" fill="none"/><path id="shoe1" d="M-32 -8l-24 5" stroke="#e5b96b" stroke-width="17" stroke-linecap="round"/><path id="shoe2" d="M32 -8l24 5" stroke="#e5b96b" stroke-width="17" stroke-linecap="round"/></g>
+ <rect x="-32" y="-205" width="64" height="100" rx="18" fill="#e0a34d" stroke="#263c4e" stroke-width="5"/><path d="M-23 -177h46" stroke="#ffe1a0" stroke-width="7"/><rect x="-18" y="-196" width="36" height="14" rx="4" fill="#f5d58a"/>
+ <g id="armL"><path id="upperL" d="M-28 -190L-55 -151" stroke="#e0a34d" stroke-width="18" stroke-linecap="round"/><path id="foreL" d="M-55 -151L-65 -116" stroke="#e0a34d" stroke-width="16" stroke-linecap="round"/><circle id="handL" cx="-65" cy="-116" r="11" fill="#c98258" stroke="#263c4e" stroke-width="3"/></g>
+ <g id="armR"><path id="upperR" d="M28 -190L55 -151" stroke="#e0a34d" stroke-width="18" stroke-linecap="round"/><path id="foreR" d="M55 -151L65 -116" stroke="#e0a34d" stroke-width="16" stroke-linecap="round"/><circle id="handR" cx="65" cy="-116" r="11" fill="#c98258" stroke="#263c4e" stroke-width="3"/></g>
+ <rect x="-23" y="-228" width="46" height="18" rx="7" fill="#e8bd62" stroke="#263c4e" stroke-width="4"/><rect x="-9" y="-243" width="18" height="20" rx="5" fill="#c98258"/>
+ <circle cx="0" cy="-267" r="35" fill="#c98258" stroke="#263c4e" stroke-width="5"/><path d="M-34 -270q-3 -40 35 -39q37 0 35 40q-16 -15 -32 -13q-20 1 -38 12" fill="#263746"/><circle cx="-12" cy="-267" r="4" fill="#1c2934"/><circle cx="12" cy="-267" r="4" fill="#1c2934"/><path d="M-9 -250q9 7 18 0" fill="none" stroke="#713f37" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="helper" transform="translate(570 820) scale(.85)" opacity="0"><ellipse cx="0" cy="0" rx="55" ry="13" fill="#091521" opacity=".4"/><path d="M-13 -105L-18 -50L-32 -8M13 -105L20 -50L32 -8" stroke="#263b55" stroke-width="22" stroke-linecap="round"/><rect x="-32" y="-205" width="64" height="100" rx="18" fill="#438d9a" stroke="#263c4e" stroke-width="5"/><path d="M-28 -190l-27 42l-8 32M28 -190l27 42l8 32" stroke="#438d9a" stroke-width="18" stroke-linecap="round" fill="none"/><rect x="-23" y="-228" width="46" height="18" rx="7" fill="#e8bd62"/><circle cy="-267" r="35" fill="#a96f50" stroke="#263c4e" stroke-width="5"/><path d="M-34 -270q-3 -40 35 -39q37 0 35 40" fill="#263746"/><circle cx="-12" cy="-267" r="4"/><circle cx="12" cy="-267" r="4"/></g>
+<g id="sparkles" opacity="0"><path d="M520 420v-35m-17 17h34M560 450v-24m-12 12h24M475 455v-20m-10 10h20" stroke="#ffe18b" stroke-width="6" stroke-linecap="round"/></g>
+<rect x="28" y="35" width="664" height="72" rx="18" fill="#091a29" opacity=".8"/><text id="headline" x="360" y="80" text-anchor="middle" fill="#f1fbff" font-size="27" font-weight="700">PHONE FACTORY</text>
+<rect x="28" y="1120" width="664" height="112" rx="20" fill="#081a28" opacity=".88"/><text id="caption" x="58" y="1167" fill="#f3fbff" font-size="23" font-weight="650">A worker prepares the circuit board</text><text id="subcaption" x="58" y="1205" fill="#8bd7d7" font-size="16">STEP 1 · COMPONENT PREPARATION</text>
+</svg></div>
+<div class="meta"><span id="stepLabel">Step 1 of 7</span><span id="clock">00:00 / 00:42</span></div><div class="bar"><div class="fill" id="progress"></div></div>
+<div class="steps" id="steps"></div>
+<div class="controls"><button id="restart">↺ Restart</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button></div>
+<div class="note">Standalone prototype · No AI voice · No backend calls · No deployment. This is an action-system test; MP4 export is not included yet.</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg';
+const total=42, labels=['Prepare components','Pick up the chip','Install the chip','Fit the battery','Install the display','Quality testing','Pack the phone'];
+const scenes=[
+ ['COMPONENT PREPARATION','Worker walks to the component tray','STEP 1 · WALK + INSPECT'],
+ ['CHIP INSTALLATION','Worker picks up a microchip with both hands','STEP 2 · REACH + PICK UP'],
+ ['CIRCUIT BOARD','Worker places and secures the chip on the board','STEP 3 · PLACE + INSTALL'],
+ ['BATTERY ASSEMBLY','The battery is lifted and fitted into the phone body','STEP 4 · LIFT + FIT'],
+ ['DISPLAY ASSEMBLY','Worker aligns the glass display and presses it into place','STEP 5 · ALIGN + PRESS'],
+ ['QUALITY TEST','A second worker checks the phone in the testing machine','STEP 6 · OPERATE + INSPECT'],
+ ['PACKAGING','The finished phone slides into a retail box','STEP 7 · PACK + FINISH']
+];
+let playing=false, elapsed=0, last=0, raf=0, current=0;
+const rollers=$('rollers'); for(let i=0;i<13;i++){let c=document.createElementNS(svgNS,'circle');c.setAttribute('cx',58+i*50);c.setAttribute('cy',852);c.setAttribute('r',15);c.setAttribute('fill','#8199a7');c.setAttribute('stroke','#d5e0e5');c.setAttribute('stroke-width',4);c.id='roller'+i;rollers.appendChild(c)}
+labels.forEach((l,i)=>{let s=document.createElement('span');s.className='step';s.textContent=(i+1)+'. '+l;s.id='pill'+i;$('steps').appendChild(s)});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function stage(t){return Math.min(6,Math.floor(t/6))}
+function local(t){return (t%6)/6}
+function line(id,x1,y1,x2,y2){$(id).setAttribute('d',`M${x1} ${y1}L${x2} ${y2}`)}
+function arm(side,shoulder,elbow,hand){line('upper'+side,...shoulder,...elbow);line('fore'+side,...elbow,...hand);$('hand'+side).setAttribute('cx',hand[0]);$('hand'+side).setAttribute('cy',hand[1])}
+function personPose(t,sceneIndex,p){
+ let x=sceneIndex===0?mix(130,235,ease(p)):sceneIndex<5?235:sceneIndex===5?mix(235,390,ease(p)):mix(390,560,ease(p));
+ $('worker').setAttribute('transform',`translate(${x} 820)`);
+ let walk=sceneIndex===0?Math.sin(p*Math.PI*5)*18*(1-p):0;
+ $('leg1').setAttribute('d',`M-13 -105L${-18+walk} -50L${-32+walk} -8`);
+ $('leg2').setAttribute('d',`M13 -105L${20-walk} -50L${32-walk} -8`);
+ $('shoe1').setAttribute('d',`M${-32+walk} -8l-24 5`);$('shoe2').setAttribute('d',`M${32-walk} -8l24 5`);
+ const neutralL=[[-28,-190],[-55,-151],[-65,-116]], neutralR=[[28,-190],[55,-151],[65,-116]];
+ let L=neutralL,R=neutralR;
+ if(sceneIndex===1){let a=ease(p);L=[[-28,-190],[-45,-155],[-50,-118-a*65]];R=[[28,-190],[55,-151],[65,-116]]}
+ if(sceneIndex===2){let a=ease(p);L=[[-28,-190],[-40,-150],[-8,-100+a*5]];R=[[28,-190],[50,-145],[12,-98+a*5]]}
+ if(sceneIndex===3){let a=ease(p);L=[[-28,-190],[-48,-150],[-20,-108-a*12]];R=[[28,-190],[52,-145],[22,-105-a*12]]}
+ if(sceneIndex===4){let a=ease(p);L=[[-28,-190],[-45,-150],[-35,-108-a*30]];R=[[28,-190],[45,-150],[35,-108-a*30]]}
+ if(sceneIndex===5){let a=Math.sin(p*Math.PI*4);L=[[-28,-190],[-48,-152],[-60,-122]];R=[[28,-190],[42,-150],[40,-110+a*8]]}
+ if(sceneIndex===6){let a=ease(p);L=[[-28,-190],[-45,-150],[-35,-110+a*20]];R=[[28,-190],[45,-150],[35,-110+a*20]]}
+ arm('L',...L);arm('R',...R);
+}
+function part(id,x,y,opacity=1,scale=1){$(id).setAttribute('transform',`translate(${x} ${y}) scale(${scale})`);$(id).setAttribute('opacity',opacity)}
+function render(t){
+ t=clamp(t,0,total);let s=stage(t),p=local(t);current=s;
+ $('headline').textContent=scenes[s][0];$('caption').textContent=scenes[s][1];$('subcaption').textContent=scenes[s][2];
+ $('stepLabel').textContent='Step '+(s+1)+' of 7';$('clock').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:42';$('progress').style.width=(t/total*100)+'%';
+ labels.forEach((_,i)=>$('pill'+i).classList.toggle('active',i===s));
+ personPose(t,s,p);
+ const chipX=s===0?90:s===1?mix(90,235,ease(p)):s===2?mix(235,280,ease(p)):280;
+ part('chip',chipX,780-(s===1?Math.sin(p*Math.PI)*120:0),s<3?1:0);
+ $('board').setAttribute('transform',`translate(${s<2?220:280} 780)`);
+ part('battery',s===3?mix(110,420,ease(p)):420,780-(s===3?Math.sin(p*Math.PI)*90:0),s>=3?1:0);
+ part('display',s===4?mix(110,520,ease(p)):520,780-(s===4?Math.sin(p*Math.PI)*95:0),s>=4?1:0);
+ $('phone').setAttribute('opacity',s>=4?1:0);
+ $('phone').setAttribute('transform',`translate(${s>=5?520:520} 790) rotate(${s===5?Math.sin(p*Math.PI*4)*5:0})`);
+ $('helper').setAttribute('opacity',s>=5?1:0);
+ $('machine-light').setAttribute('opacity',s===5?(.45+.55*Math.abs(Math.sin(t*4))):1);
+ $('sparkles').setAttribute('opacity',s===5&&p>.55?1:0);
+ $('machine').setAttribute('transform',s===6?'translate(0 0)':'translate(0 0)');
+ $('phone').setAttribute('opacity',s>=4?1:0);
+ if(s===6){$('phone').setAttribute('opacity',0);$('phone').setAttribute('transform','translate(520 790)');}
+ for(let i=0;i<13;i++)$('roller'+i).setAttribute('cx',58+i*50+Math.sin(t*3+i)*5);
+}
+function tick(now){if(!playing)return;if(!last)last=now;elapsed+=(now-last)/1000;last=now;if(elapsed>=total){elapsed=total;playing=false;$('play').textContent='▶ Play';}render(elapsed);if(playing)raf=requestAnimationFrame(tick)}
+function play(){if(playing){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play';return}if(elapsed>=total)elapsed=0;playing=true;last=0;$('play').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}
+$('play').addEventListener('click',play);
+$('restart').addEventListener('click',()=>{playing=false;cancelAnimationFrame(raf);elapsed=0;last=0;$('play').textContent='▶ Play';render(0)});
+$('next').addEventListener('click',()=>{playing=false;cancelAnimationFrame(raf);elapsed=Math.min(total,(current+1)*6+.02);$('play').textContent='▶ Play';render(elapsed)});
+render(0);
+})();
+</script></body></html>
