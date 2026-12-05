@@ -104,7 +104,7 @@
     // eyes, brows, mouth
     ellipse(c,-10,-179,3.2,4.5,"#26384a",null);ellipse(c,10,-179,3.2,4.5,"#26384a",null);
     line(c,-15,-188,-7,-190,"#5a4037",2);line(c,7,-190,15,-188,"#5a4037",2);
-    c.beginPath();c.arc(0,-165,action==="talk"?7:5,.15,Math.PI-.15);c.strokeStyle="#9a554b";c.lineWidth=2.5;c.stroke();
+    c.beginPath();c.arc(0,-165,action==="talk"||action==="explain"?7+Math.sin(t*9)*1.5:5,.15,Math.PI-.15);c.strokeStyle="#9a554b";c.lineWidth=2.5;c.stroke();
     // arms: animated gesture
     const gesture=action==="explain"||action==="talk";
     line(c,-22,-122,-39,-91+(gesture?Math.sin(t*3)*7:0),palette.skin,11);
