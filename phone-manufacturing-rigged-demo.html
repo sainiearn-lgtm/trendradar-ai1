@@ -33,6 +33,7 @@
  <circle cx="0" cy="-267" r="35" fill="#c98258" stroke="#263c4e" stroke-width="5"/><path d="M-34 -270q-3 -40 35 -39q37 0 35 40q-16 -15 -32 -13q-20 1 -38 12" fill="#263746"/><circle cx="-12" cy="-267" r="4" fill="#1c2934"/><circle cx="12" cy="-267" r="4" fill="#1c2934"/><path d="M-9 -250q9 7 18 0" fill="none" stroke="#713f37" stroke-width="3" stroke-linecap="round"/>
 </g>
 <g id="helper" transform="translate(570 820) scale(.85)" opacity="0"><ellipse cx="0" cy="0" rx="55" ry="13" fill="#091521" opacity=".4"/><path d="M-13 -105L-18 -50L-32 -8M13 -105L20 -50L32 -8" stroke="#263b55" stroke-width="22" stroke-linecap="round"/><rect x="-32" y="-205" width="64" height="100" rx="18" fill="#438d9a" stroke="#263c4e" stroke-width="5"/><path d="M-28 -190l-27 42l-8 32M28 -190l27 42l8 32" stroke="#438d9a" stroke-width="18" stroke-linecap="round" fill="none"/><rect x="-23" y="-228" width="46" height="18" rx="7" fill="#e8bd62"/><circle cy="-267" r="35" fill="#a96f50" stroke="#263c4e" stroke-width="5"/><path d="M-34 -270q-3 -40 35 -39q37 0 35 40" fill="#263746"/><circle cx="-12" cy="-267" r="4"/><circle cx="12" cy="-267" r="4"/></g>
+<g id="giftbox" transform="translate(540 790)" opacity="0"><rect x="-78" y="-18" width="156" height="112" rx="12" fill="#e8bd62" stroke="#fff0b5" stroke-width="6"/><path d="M-78 12H78M0 -18V94" stroke="#fff0b5" stroke-width="8"/><path id="boxflap" d="M-78 -18L-62 -72H62L78 -18Z" fill="#f3d88c" stroke="#fff0b5" stroke-width="6"/><path d="M-22 -72q-38 -52 -55 -12q-8 28 55 12q38 -52 55 -12q8 28 -55 12" fill="none" stroke="#c78642" stroke-width="10"/></g>
 <g id="sparkles" opacity="0"><path d="M520 420v-35m-17 17h34M560 450v-24m-12 12h24M475 455v-20m-10 10h20" stroke="#ffe18b" stroke-width="6" stroke-linecap="round"/></g>
 <rect x="28" y="35" width="664" height="72" rx="18" fill="#091a29" opacity=".8"/><text id="headline" x="360" y="80" text-anchor="middle" fill="#f1fbff" font-size="27" font-weight="700">PHONE FACTORY</text>
 <rect x="28" y="1120" width="664" height="112" rx="20" fill="#081a28" opacity=".88"/><text id="caption" x="58" y="1167" fill="#f3fbff" font-size="23" font-weight="650">A worker prepares the circuit board</text><text id="subcaption" x="58" y="1205" fill="#8bd7d7" font-size="16">STEP 1 · COMPONENT PREPARATION</text>
@@ -99,7 +100,7 @@ function render(t){
  $('sparkles').setAttribute('opacity',s===5&&p>.55?1:0);
  $('machine').setAttribute('transform',s===6?'translate(0 0)':'translate(0 0)');
  $('phone').setAttribute('opacity',s>=4?1:0);
- if(s===6){$('phone').setAttribute('opacity',0);$('phone').setAttribute('transform','translate(520 790)');}
+ if(s===6){$('phone').setAttribute('opacity',0);$('phone').setAttribute('transform','translate(520 790)');$('giftbox').setAttribute('opacity',1);$('giftbox').setAttribute('transform',`translate(540 790) scale(${.75+.25*ease(p)})`);$('boxflap').setAttribute('transform',`rotate(${p>.55?mix(0,-115,ease((p-.55)/.45)):0} 0 -18)`);}else{$('giftbox').setAttribute('opacity',0);}
  for(let i=0;i<13;i++)$('roller'+i).setAttribute('cx',58+i*50+Math.sin(t*3+i)*5);
 }
 function tick(now){if(!playing)return;if(!last)last=now;elapsed+=(now-last)/1000;last=now;if(elapsed>=total){elapsed=total;playing=false;$('play').textContent='▶ Play';}render(elapsed);if(playing)raf=requestAnimationFrame(tick)}
