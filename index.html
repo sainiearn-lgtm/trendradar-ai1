@@ -2425,6 +2425,14 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       g.addColorStop(0, inner); g.addColorStop(1, outer);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
     }
+    function roundedBox(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r); ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
 
     function drawBlackHole(ctx, w, h, scene, p, time, seed) {
       const cx = w * (0.5 + Math.sin(time * 0.23) * 0.025);
@@ -2552,7 +2560,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       words.forEach((word,i)=>{
         const x=w*(.08+i*.22), y=boxY+Math.sin(time*1.5+i)*10;
         ctx.shadowBlur=12;ctx.shadowColor="rgba(35,135,160,.15)";
-        ctx.beginPath();ctx.roundRect(x,y,w*.18,70,12);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+        roundedBox(ctx,x,y,w*.18,70,12);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
         ctx.fillStyle="#176b83";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(word.slice(0,12),x+w*.09,y+40);ctx.fillStyle="#fff";
         if(i<words.length-1){ctx.strokeStyle="#168e98";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+w*.18+3,y+35);ctx.lineTo(x+w*.22-5,y+35);ctx.stroke();ctx.strokeStyle="#b9d9e5";}
       });
@@ -2582,7 +2590,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       const title=(scene.on_screen_text||scene.visual_description||brief.topic).trim();
       const shortTitle=title.length>62?title.slice(0,59)+"…":title;
       ctx.fillStyle=dark?"rgba(4,13,27,.74)":"rgba(255,255,255,.88)";
-      ctx.beginPath();ctx.roundRect(w*.06,h*.075,w*.88,h*.12,14);ctx.fill();
+      roundedBox(ctx,w*.06,h*.075,w*.88,h*.12,14);ctx.fill();
       ctx.fillStyle=dark?"#e9fbff":"#18364d";ctx.font="bold 22px Arial, sans-serif";ctx.textAlign="center";
       ctx.fillText(shortTitle,w*.5,h*.145);
       ctx.fillStyle=dark?"rgba(230,245,255,.78)":"#4e6c7e";ctx.font="14px Arial";ctx.fillText("SCENE "+(index+1)+" / "+total,w*.5,h*.225);
@@ -2602,6 +2610,9 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       if(!plan) throw new Error("Pehle AI script + scene plan banayein.");
       if(!HTMLCanvasElement.prototype.captureStream) throw new Error("Is browser mein canvas video export supported nahi hai. Latest Android Chrome try karein.");
       const brief=getBrief();
+      if (plan.topic !== brief.topic || plan.niche !== brief.niche || Number(plan.duration) !== brief.duration) {
+        throw new Error("Topic, niche ya duration badla hai. Pehle AI scene plan dobara banayein.");
+      }
       const mime=chooseMimeType();
       const scenes=plan.scenes;
       if(!scenes.length) throw new Error("Scene plan khaali hai. Dobara plan banayein.");
