@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>TrendRadar — Rigged 2D Character Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#edf5ff;font:15px system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:16px}.panel{background:#1a2940;border:1px solid #344967;border-radius:16px;padding:14px}h1{font-size:21px;margin:0 0 5px}.muted{color:#b7c7d9;font-size:13px;line-height:1.5}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}button,select{border:0;border-radius:9px;padding:10px 13px;background:#16869a;color:white;font-weight:700}button.secondary{background:#40536b}svg{display:block;width:min(100%,430px);height:auto;margin:12px auto;border-radius:12px;background:#dcecf0}.status{text-align:center;min-height:22px;color:#9fe4e9;font-size:13px}
+</style>
+</head>
+<body><main class="wrap"><section class="panel">
+<h1>Rigged 2D Animation — Character Action Test</h1>
+<div class="muted">Standalone prototype • silent • articulated body parts • action sequence: walk → stop → reach → pick up → install → inspect</div>
+<div class="controls"><button id="play">▶ Play actions</button><button id="pause" class="secondary">Ⅱ Pause</button><button id="restart" class="secondary">↺ Restart</button></div>
+<svg id="scene" viewBox="0 0 720 1280" role="img" aria-label="Two animated factory workers assembling a smartphone">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#eaf5f6"/><stop offset="1" stop-color="#b8d0d4"/></linearGradient>
+ <linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#28a2ad"/><stop offset="1" stop-color="#176778"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f2c5a4"/><stop offset="1" stop-color="#c98569"/></linearGradient>
+</defs>
+<rect width="720" height="1280" fill="url(#wall)"/>
+<g opacity=".8"><rect x="55" y="150" width="170" height="175" rx="9" fill="#f8ffff" stroke="#8daeb7" stroke-width="8"/><rect x="275" y="150" width="170" height="175" rx="9" fill="#f8ffff" stroke="#8daeb7" stroke-width="8"/><rect x="495" y="150" width="170" height="175" rx="9" fill="#f8ffff" stroke="#8daeb7" stroke-width="8"/></g>
+<path d="M0 1030H720V1280H0Z" fill="#c5d6d7"/><path d="M0 1030H720" stroke="#819da6" stroke-width="14"/>
+<!-- animated conveyor -->
+<g id="belt"><rect x="60" y="800" width="600" height="125" rx="24" fill="#526f80" stroke="#29445a" stroke-width="9"/><path d="M85 860H635" stroke="#d6e3e5" stroke-width="8" stroke-dasharray="26 24"/><g id="rollers" fill="#d6ad60"><circle cx="110" cy="910" r="17"/><circle cx="210" cy="910" r="17"/><circle cx="310" cy="910" r="17"/><circle cx="410" cy="910" r="17"/><circle cx="510" cy="910" r="17"/><circle cx="610" cy="910" r="17"/></g></g>
+<!-- assembly machine -->
+<g><rect x="430" y="530" width="230" height="270" rx="24" fill="#718d9a" stroke="#29445a" stroke-width="9"/><rect x="455" y="555" width="180" height="62" rx="12" fill="#e9f5f4"/><circle cx="545" cy="585" r="18" fill="#36b8be"/><rect x="470" y="650" width="150" height="110" rx="12" fill="#334d62"/><path d="M490 710H600" stroke="#61cbd0" stroke-width="10" stroke-linecap="round"/><text x="545" y="510" text-anchor="middle" font-size="23" font-weight="700" fill="#29445a">ASSEMBLY</text></g>
+<!-- phone parts tray -->
+<g id="part" transform="translate(380 700)"><rect x="-55" y="-43" width="110" height="86" rx="12" fill="#d6b25e" stroke="#775c31" stroke-width="7"/><rect x="-35" y="-25" width="70" height="50" rx="7" fill="#29445a"/><text x="0" y="9" text-anchor="middle" fill="white" font-size="17" font-weight="700">CPU</text></g>
+<!-- finished phone -->
+<g transform="translate(570 700)"><rect x="-44" y="-83" width="88" height="166" rx="16" fill="#20384e" stroke="#10283c" stroke-width="7"/><rect x="-35" y="-73" width="70" height="145" rx="10" fill="#65c3d0"/><circle cx="0" cy="60" r="5" fill="#e9f5f4"/></g>
+<!-- Worker A: articulated rig. Every limb is a separate pivoted bone group. -->
+<g id="workerA" transform="translate(235 1010)">
+ <ellipse cx="0" cy="8" rx="78" ry="18" fill="#54717b" opacity=".25"/>
+ <g id="legL" transform="translate(-22 -112)"><path d="M0 0L0 70" stroke="#344e68" stroke-width="30" stroke-linecap="round"/><g id="shinL" transform="translate(0 68)"><path d="M0 0L0 65" stroke="#344e68" stroke-width="25" stroke-linecap="round"/><path d="M0 64L32 68" stroke="#253a50" stroke-width="20" stroke-linecap="round"/></g></g>
+ <g id="legR" transform="translate(22 -112)"><path d="M0 0L0 70" stroke="#344e68" stroke-width="30" stroke-linecap="round"/><g id="shinR" transform="translate(0 68)"><path d="M0 0L0 65" stroke="#344e68" stroke-width="25" stroke-linecap="round"/><path d="M0 64L32 68" stroke="#253a50" stroke-width="20" stroke-linecap="round"/></g></g>
+ <g id="torso" transform="translate(0 -330)"><rect x="-54" y="0" width="108" height="225" rx="34" fill="url(#shirt)" stroke="#29445a" stroke-width="7"/><path d="M-32 65H32" stroke="#e7bd61" stroke-width="22"/><rect x="-20" y="128" width="40" height="34" rx="6" fill="#e7bd61" stroke="#775c31" stroke-width="4"/>
+  <g id="armL" transform="translate(-48 42)"><path d="M0 0L-4 84" stroke="url(#skin)" stroke-width="27" stroke-linecap="round"/><g id="foreL" transform="translate(-4 82)"><path d="M0 0L0 76" stroke="url(#skin)" stroke-width="23" stroke-linecap="round"/><circle cy="80" r="15" fill="#d99a79"/></g></g>
+  <g id="armR" transform="translate(48 42)"><path d="M0 0L4 84" stroke="url(#skin)" stroke-width="27" stroke-linecap="round"/><g id="foreR" transform="translate(4 82)"><path d="M0 0L0 76" stroke="url(#skin)" stroke-width="23" stroke-linecap="round"/><circle cy="80" r="15" fill="#d99a79"/></g></g>
+ </g>
+ <g id="head" transform="translate(0 -385)"><rect x="-15" y="28" width="30" height="42" rx="10" fill="#c98569"/><ellipse cy="0" rx="49" ry="57" fill="url(#skin)" stroke="#805746" stroke-width="4"/><path d="M-48 -10Q-42 -66 0 -60Q45 -58 49 -8L35 -28Q0 -48 -35 -23Z" fill="#39434c"/><path d="M-55 -53H55V-34H-55Z" fill="#e7bd61" stroke="#725b36" stroke-width="5"/><path d="M-37 -64H37V-48H-37Z" fill="#e7bd61" stroke="#725b36" stroke-width="5"/><circle cx="-16" cy="2" r="5" fill="#26384a"/><circle cx="16" cy="2" r="5" fill="#26384a"/><path d="M-12 25Q0 36 12 25" fill="none" stroke="#925a4b" stroke-width="4" stroke-linecap="round"/></g>
+</g>
+<!-- Worker B -->
+<g id="workerB" transform="translate(610 1010) scale(.72)"><ellipse cx="0" cy="8" rx="78" ry="18" fill="#54717b" opacity=".25"/><path d="M-22 -112L-22 -42L-22 20M22 -112L22 -42L22 20" stroke="#344e68" stroke-width="29" stroke-linecap="round"/><rect x="-54" y="-330" width="108" height="225" rx="34" fill="#8b6db1" stroke="#29445a" stroke-width="7"/><path d="M-48 -288L-75 -205L-100 -175M48 -288L75 -205L100 -175" stroke="#d99a79" stroke-width="24" stroke-linecap="round"/><ellipse cy="-385" rx="49" ry="57" fill="#d99a79" stroke="#805746" stroke-width="4"/><path d="M-55 -438H55V-418H-55Z" fill="#e7bd61" stroke="#725b36" stroke-width="5"/><circle cx="-16" cy="-390" r="5" fill="#26384a"/><circle cx="16" cy="-390" r="5" fill="#26384a"/></g>
+<g id="caption"><rect x="35" y="45" width="650" height="170" rx="24" fill="#142c42" opacity=".92"/><text x="360" y="100" text-anchor="middle" font-size="27" font-weight="800" fill="white">SMARTPHONE FACTORY</text><text id="step" x="360" y="145" text-anchor="middle" font-size="24" font-weight="700" fill="#9fe4e9">1 · WALK TO THE WORKSTATION</text><text id="sub" x="360" y="183" text-anchor="middle" font-size="19" fill="white">A worker approaches the assembly line</text></g>
+</svg>
+<div id="status" class="status">Ready. Press Play actions.</div>
+<div class="muted">This test focuses on articulated character motion, not the final 1–2 minute video maker. It uses separate body joints and action poses rather than a static person drawing. Check the movement before we build the full scene system.</div>
+</section></main>
+<script>
+(()=>{const $=id=>document.getElementById(id);let running=false,raf=0,start=0,pausedAt=0;const duration=18;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};const set=(id,v)=>$(id).setAttribute('transform',v);
+function frame(t){const phase=t%duration, walk=phase<3,reach=phase>=5&&phase<8,lift=phase>=8&&phase<10,install=phase>=10&&phase<14,inspect=phase>=14;let p=phase<3?phase/3:phase<5?(phase-3)/2:phase<8?(phase-5)/3:phase<10?(phase-8)/2:phase<14?(phase-10)/4:(phase-14)/4;
+ const stride=walk?Math.sin(phase*5):0;const move=walk?150*ease(phase/3):phase<5?150:150;
+ set('workerA',`translate(${235+move} 1010)`);
+ set('legL',`translate(-22 -112) rotate(${stride*30})`);set('legR',`translate(22 -112) rotate(${-stride*30})`);
+ set('shinL',`translate(0 68) rotate(${Math.max(0,-stride)*38})`);set('shinR',`translate(0 68) rotate(${Math.max(0,stride)*38})`);
+ let shoulderR=walk?stride*28:reach||lift?-82:install?-70:inspect?-48:12;let elbowR=reach?-35:lift?-65:install?-35:inspect?-15:0;
+ let shoulderL=reach||lift||install?-55:walk?-stride*25:inspect?-38:0;
+ set('armR',`translate(48 42) rotate(${shoulderR})`);set('foreR',`translate(4 82) rotate(${elbowR})`);set('armL',`translate(-48 42) rotate(${shoulderL})`);set('foreL',`translate(-4 82) rotate(${reach||install?-25:0})`);
+ set('torso',`translate(0 -330) rotate(${reach||install?7:walk?stride*3:0})`);set('head',`translate(0 -385) rotate(${reach||install?8:inspect?-8:0})`);
+ const picked=lift||install;const part=$('part');part.setAttribute('transform',picked?`translate(${390+ease(p)*80} ${690-ease(p)*125}) scale(.85)`:'translate(380 700)');
+ $('rollers').setAttribute('transform',`translate(${-((t*75)%100)} 0)`);
+ const names=['1 · WALK TO THE WORKSTATION','2 · STOP AND LOOK AT THE PART','3 · REACH DOWN TO PICK UP THE CHIP','4 · LIFT THE CHIP','5 · INSTALL THE CHIP','6 · SECOND WORKER INSPECTS'];const descriptions=['A worker walks toward the assembly line','The worker turns toward the parts tray','The worker bends and reaches for a processor','The chip is lifted and held in the hand','The worker fits the chip into the assembly machine','A second worker checks the finished assembly'];let i=walk?0:phase<5?1:phase<8?2:phase<10?3:phase<14?4:5;$('step').textContent=names[i];$('sub').textContent=descriptions[i];
+}
+function loop(now){if(!running)return;const t=(now-start)/1000;frame(t);raf=requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(running)return;running=true;start=performance.now()-pausedAt*1000;$('status').textContent='Playing articulated action test — silent';raf=requestAnimationFrame(loop)};
+$('pause').onclick=()=>{if(!running)return;pausedAt=(performance.now()-start)/1000;running=false;cancelAnimationFrame(raf);$('status').textContent='Paused'};
+$('restart').onclick=()=>{running=false;cancelAnimationFrame(raf);pausedAt=0;frame(0);$('status').textContent='Restarted'};
+frame(0);
+})();
+</script></body></html>

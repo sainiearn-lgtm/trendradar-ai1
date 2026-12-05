@@ -1091,9 +1091,11 @@ Return one valid JSON object matching this schema:
 }}
 
 Rules:
-- Create 5 to 9 scenes, with durations adding up to approximately {payload.duration} seconds.
-- Each scene must visually explain a distinct part of the topic. Never create text-only slides or generic title cards.
-- Describe concrete visible objects, environments, actions and diagrams so the scene is understandable without sound.
+- Create a detailed, adaptive storyboard with typically 12 to 24 distinct scenes for this {payload.duration}-second video. Use more short scenes for fast processes and fewer longer scenes only when an action genuinely needs time. Do not target six scenes.
+- There is no fixed scene-count ceiling in the application. Let the topic's real steps determine the count; keep each scene about 2 to 8 seconds and make the total duration add up to approximately {payload.duration} seconds.
+- Every scene must advance the explanation with a new visible action, camera composition, location, character interaction or manufacturing/story step. Do not split one unchanged visual into fake scenes.
+- Describe the foreground, background, visible people/characters, their exact action, important props, camera framing and movement in concrete detail. A human character must be explicitly included in scenes where a person would naturally explain, operate, assemble, inspect or demonstrate something.
+- Never create text-only slides, generic title cards, or repeat the same composition across consecutive scenes.
 - Match every scene to the niche and topic. For black holes, use relevant visuals such as a black hole, accretion disk, gravitational lensing, star tidal stretching and event horizon where appropriate.
 - Keep on-screen text to 2–6 words. No paragraphs.
 - Narration must be coherent, accurate, engaging and in {payload.language}. Do not invent statistics.
@@ -1167,7 +1169,7 @@ Malformed response:
             script_value = "\n".join(str(part) for part in script_value)
         script = html.unescape(re.sub(r"<[^>]*>", " ", str(script_value or ""))).strip()[:12000]
         scenes = plan.get("scenes")
-        if not script or not isinstance(scenes, list) or not 3 <= len(scenes) <= 10:
+        if not script or not isinstance(scenes, list) or len(scenes) < 3:
             raise ValueError("The AI response is missing its script or contains an invalid scenes list.")
 
         normalized = []
@@ -1182,7 +1184,7 @@ Malformed response:
                 seconds = int(float(scene.get("duration_seconds", 0)))
             except (TypeError, ValueError):
                 seconds = 0
-            seconds = max(3, min(40, seconds or 10))
+            seconds = max(2, min(20, seconds or 5))
             normalized.append({
                 "scene_number": index + 1,
                 "duration_seconds": seconds,
@@ -1194,7 +1196,7 @@ Malformed response:
                 "image_search_query": clean_text(scene.get("image_search_query", ""), 240),
                 "transition": clean_text(scene.get("transition", "smooth cut"), 100),
             })
-        if not 3 <= len(normalized) <= 10:
+        if len(normalized) < 3:
             raise ValueError("Gemini returned scenes, but fewer than three had usable visual descriptions and narration.")
 
         total = sum(item["duration_seconds"] for item in normalized)
@@ -1204,9 +1206,9 @@ Malformed response:
             if index == len(normalized) - 1:
                 seconds = remaining
             else:
-                minimum_for_later = 3 * (len(normalized) - index - 1)
+                minimum_for_later = 2 * (len(normalized) - index - 1)
                 proposed = round(item["duration_seconds"] * payload.duration / total)
-                seconds = min(max(3, proposed), max(3, remaining - minimum_for_later))
+                seconds = min(max(2, proposed), max(2, remaining - minimum_for_later))
                 remaining -= seconds
             scaled.append({**item, "duration_seconds": seconds})
 
