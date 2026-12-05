@@ -2572,12 +2572,105 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       ctx.textAlign="left";
     }
 
+
+    function drawPhoneFactory(ctx,w,h,scene,index,total,p,time){
+      const detail=((scene.visual_description||"")+" "+(scene.narration||"")+" "+(scene.image_search_query||"")+" "+(scene.on_screen_text||"")).toLowerCase();
+      const stageWords=[
+        ["material",["raw material","silicon","aluminium","aluminum","glass","धातु","कच्चा माल","सिलिका"]],
+        ["chip",["chip","processor","semiconductor","wafer","माइक्रोचिप","प्रोसेसर","चिप"]],
+        ["display",["display","screen","oled","amoled","touchscreen","स्क्रीन","डिस्प्ले"]],
+        ["battery",["battery","cell","lithium","बैटरी","सेल"]],
+        ["camera",["camera","lens","sensor","कैमरा","लेंस"]],
+        ["board",["motherboard","circuit","pcb","components","मदरबोर्ड","सर्किट","कंपोनेंट"]],
+        ["assembly",["assembly","assemble","fitting","जोड़","असेंबली","फिटिंग","screw","screws"]],
+        ["testing",["test","testing","quality","inspection","जांच","टेस्टिंग","गुणवत्ता"]],
+        ["packing",["pack","package","box","shipping","पैकिंग","डिब्बा","पैकेजिंग"]]
+      ];
+      let stage=stageWords.find(entry=>entry[1].some(word=>detail.includes(word)))?.[0];
+      if(!stage){
+        const sequence=["material","chip","display","battery","camera","board","assembly","testing","packing"];
+        stage=sequence[Math.min(sequence.length-1,Math.floor(index*sequence.length/Math.max(1,total)))];
+      }
+      const cx=w*.5, cy=h*.49;
+      const phone=(x,y,pw,ph,screenColor="#182b43")=>{
+        ctx.save();ctx.shadowColor="rgba(16,48,78,.28)";ctx.shadowBlur=18;
+        roundedBox(ctx,x,y,pw,ph,24);ctx.fillStyle="#25384d";ctx.fill();ctx.shadowBlur=0;
+        roundedBox(ctx,x+7,y+7,pw-14,ph-14,19);ctx.fillStyle=screenColor;ctx.fill();
+        ctx.fillStyle="#8295a9";ctx.beginPath();ctx.arc(x+pw*.5,y+13,3,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      };
+      const label=(txt,x,y,size=17,color="#17344c")=>{ctx.fillStyle=color;ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.fillText(txt,x,y);};
+      const line=(x1,y1,x2,y2,color="#2696a2",width=3)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+      const box=(x,y,bw,bh,color,stroke="#7da8c4")=>{roundedBox(ctx,x,y,bw,bh,12);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();};
+      ctx.save();
+      if(stage==="material"){
+        label("RAW MATERIALS",cx,h*.29,20);
+        [["SILICON",.2,"#9bb8c7"],["ALUMINIUM",.5,"#b7c5d0"],["GLASS",.8,"#83d4df"]].forEach((a,i)=>{
+          const x=w*a[1], y=h*(.47+Math.sin(time*1.4+i)*.025);
+          box(x-w*.105,y-h*.055,w*.21,h*.11,a[2]);label(a[0],x,y+h*.105,12);
+          for(let k=0;k<5;k++){glowCircle(ctx,x-w*.08+k*w*.04,y-h*.09+Math.sin(time*2+k+i)*5,3,"#fff","rgba(80,160,190,0)");}
+        });
+        label("Materials are refined before manufacturing",cx,h*.76,13,"#526f83");
+      } else if(stage==="chip"){
+        label("SEMICONDUCTOR CHIP",cx,h*.29,20);
+        box(cx-w*.22,cy-h*.12,w*.44,h*.25,"#1d344c","#55c8c4");
+        for(let i=0;i<8;i++){line(cx-w*.17+i*w*.048,cy-h*.12,cx-w*.17+i*w*.048,cy-h*.2,"#d6a85d",3);line(cx-w*.17+i*w*.048,cy+h*.13,cx-w*.17+i*w*.048,cy+h*.21,"#d6a85d",3);}
+        for(let i=0;i<5;i++){line(cx-w*.22,cy-h*.08+i*h*.04,cx-w*.29,cy-h*.08+i*h*.04,"#d6a85d",3);line(cx+w*.22,cy-h*.08+i*h*.04,cx+w*.29,cy-h*.08+i*h*.04,"#d6a85d",3);}
+        label("CPU · GPU · MEMORY",cx,cy+h*.02,14,"#e9fbff");
+        label("Tiny circuits power the phone",cx,h*.76,13,"#526f83");
+      } else if(stage==="display"){
+        label("DISPLAY LAYERS",cx,h*.29,20);
+        const layers=[["PROTECTIVE GLASS","#c7eef2"],["TOUCH SENSOR","#8dd4da"],["OLED PIXELS","#4b8eb5"]];
+        layers.forEach((a,i)=>{const y=h*(.4+i*.105)+Math.sin(time*1.3+i)*3;box(cx-w*.23,y,w*.46,h*.075,a[1]);label(a[0],cx,y+h*.047,12,"#17344c");});
+        label("Layers combine into a responsive screen",cx,h*.78,13,"#526f83");
+      } else if(stage==="battery"){
+        label("LITHIUM-ION BATTERY",cx,h*.29,20);
+        box(cx-w*.2,cy-h*.16,w*.4,h*.32,"#d9e7ed","#5c9eaa");
+        box(cx-w*.16,cy-h*.11,w*.32,h*.22,"#b6e2ce","#4b9b7c");
+        for(let i=0;i<7;i++){const x=cx-w*.12+i*w*.04;glowCircle(ctx,x,cy+Math.sin(time*3+i)*h*.035,5,"#fff0a8","rgba(255,180,70,0)");}
+        label("ENERGY CELLS",cx,cy+h*.02,13,"#245a50");
+        label("Battery stores energy for daily use",cx,h*.76,13,"#526f83");
+      } else if(stage==="camera"){
+        label("CAMERA MODULE",cx,h*.29,20);
+        for(let i=0;i<3;i++){const x=cx+(i-1)*w*.16;glowCircle(ctx,x,cy, w*.065,"#8bd9e7","#243d60");glowCircle(ctx,x,cy,w*.035,"#172b45","#07111f");ctx.strokeStyle="#b8e5ed";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,cy,w*.065,0,Math.PI*2);ctx.stroke();}
+        label("LENSES · IMAGE SENSOR · FOCUS",cx,h*.69,13,"#526f83");
+      } else if(stage==="board"){
+        label("MOTHERBOARD & CIRCUITS",cx,h*.29,20);
+        box(cx-w*.25,cy-h*.15,w*.5,h*.3,"#26745e","#8ed6bd");
+        for(let i=0;i<7;i++){const x=cx-w*.19+i*w*.06;box(x,cy-h*.08,w*.035,h*.07,i%2?"#d5c27a":"#263c54","#d7e6ed");line(x+w*.017,cy+h*.0,x+w*.017,cy+h*.1,"#e8d79b",2);}
+        label("Components connect through tiny pathways",cx,h*.76,13,"#526f83");
+      } else if(stage==="assembly"){
+        label("PRECISION ASSEMBLY",cx,h*.29,20);
+        phone(cx-w*.16,cy-h*.22,w*.32,h*.48,"#182b43");
+        const parts=[["CAMERA",cx-w*.31,cy-h*.13],["BATTERY",cx+w*.29,cy-h*.03],["SCREEN",cx,cy+h*.3]];
+        parts.forEach((a,i)=>{const x=a[1]+Math.sin(time*1.5+i)*5,y=a[2];box(x-w*.07,y-h*.035,w*.14,h*.07,["#8cc8d0","#9bcfb2","#b9d8e8"][i]);line(x,y,x<cx?cx-w*.12:x>cx?cx+w*.12:cx,y<cy?cy-h*.12:cy+h*.18,"#3e9ba6",2);label(a[0],x,y+h*.075,10);});
+        label("Parts are fitted into one device",cx,h*.78,13,"#526f83");
+      } else if(stage==="testing"){
+        label("QUALITY & SAFETY TESTS",cx,h*.29,20);
+        phone(cx-w*.13,cy-h*.19,w*.26,h*.39,"#e9f5f7");
+        ctx.strokeStyle="#1a9b73";ctx.lineWidth=7;ctx.beginPath();ctx.arc(cx,cy,w*.2,-1.2,.95);ctx.stroke();
+        label("✓",cx,cy+8,40,"#168653");
+        [["DISPLAY",.23],["CAMERA",.5],["BATTERY",.77]].forEach(a=>{box(w*a[1]-w*.08,h*.7,w*.16,h*.055,"#e5f5ef","#9acdb8");label(a[0],w*a[1],h*.738,10,"#245a50");});
+      } else {
+        label("PACKAGING & DELIVERY",cx,h*.29,20);
+        box(cx-w*.19,cy-h*.14,w*.38,h*.3,"#d8c29b","#a8895e");
+        ctx.strokeStyle="#f8edcf";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(cx,cy-h*.14);ctx.lineTo(cx,cy+h*.16);ctx.stroke();
+        phone(cx-w*.07,cy-h*.09,w*.14,h*.25,"#183c58");
+        label("READY FOR THE CUSTOMER",cx,h*.7,14);
+      }
+      const progress=(index+p)/Math.max(1,total);
+      ctx.fillStyle="rgba(80,110,130,.18)";ctx.fillRect(w*.12,h*.86,w*.76,7);
+      ctx.fillStyle="#168f91";ctx.fillRect(w*.12,h*.86,w*.76*progress,7);
+      ctx.restore();ctx.textAlign="left";
+    }
+
     function drawScene(ctx,w,h,brief,scene,index,total,p,time,selectedMode){
       const seed=brief.topic+":"+index;
       const kind=topicKind(brief,scene);
       const dark=selectedMode==="3d";
       background(ctx,w,h,seed,time,dark);
       if(selectedMode==="motion") drawMotionGraphics(ctx,w,h,scene,p,time,seed);
+      else if(has((brief.topic||"").toLowerCase(),["phone","smartphone","mobile","cellphone","मोबाइल","फोन","स्मार्टफोन"])) drawPhoneFactory(ctx,w,h,scene,index,total,p,time);
       else {
         if(kind==="blackhole") drawBlackHole(ctx,w,h,scene,p,time,seed);
         else if(kind==="space") drawSpace(ctx,w,h,scene,p,time,seed);
