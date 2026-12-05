@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Animation Studio — Phone Factory Prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef5ff;font:15px system-ui, sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.panel{background:#1a2940;border:1px solid #344967;border-radius:16px;padding:14px;margin-bottom:14px}h1{font-size:22px;margin:0 0 6px}.muted{color:#b5c5d9;font-size:13px}canvas{display:block;width:min(100%,420px);height:auto;aspect-ratio:9/16;background:#dce9ee;border-radius:12px;margin:12px auto;border:1px solid #526b83}button,select{background:#267c91;color:white;border:0;border-radius:9px;padding:11px 14px;font-weight:700;margin:4px}button:disabled{opacity:.45}button.secondary{background:#344967}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}.status{text-align:center;color:#b8d8e5;font-size:13px;min-height:20px}
+</style>
+</head>
+<body><main class="wrap">
+<section class="panel"><h1>Phone Manufacturing — 2D Action Prototype</h1><div class="muted">Silent 9:16 explainer • 10 action beats • full-body character rig • moving factory props</div>
+<div class="controls"><label>Duration <select id="duration"><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option></select></label><button id="play">▶ Play preview</button><button id="pause" class="secondary">Ⅱ Pause</button><button id="export">Export silent video</button></div>
+<canvas id="stage" width="720" height="1280"></canvas><div id="status" class="status">Ready — tap Play preview.</div>
+<div class="muted">This is a focused prototype, not yet connected to Gemini or the full Animation Studio. Export format depends on your browser (WebM where supported).</div></section>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('stage'),x=c.getContext('2d'),W=720,H=1280;
+const $=id=>document.getElementById(id);let duration=60,playing=false,started=0,elapsed=0,raf=0,recorder=null,chunks=[];
+const beats=[
+ {name:'Raw materials arrive',action:'walk',prop:'boxes',detail:'Raw materials arrive at the factory'},
+ {name:'Silicon wafer is prepared',action:'inspect',prop:'wafer',detail:'Silicon wafers are prepared'},
+ {name:'Processor chip is made',action:'lift',prop:'chip',detail:'Tiny processor chips are created'},
+ {name:'Display panel is built',action:'install',prop:'screen',detail:'The display panel is assembled'},
+ {name:'Battery is fitted',action:'install',prop:'battery',detail:'A battery is placed inside the phone'},
+ {name:'Camera module is installed',action:'install',prop:'camera',detail:'Camera lenses are fitted precisely'},
+ {name:'Main board is assembled',action:'install',prop:'board',detail:'Components connect to the main board'},
+ {name:'Phone body is assembled',action:'assemble',prop:'phone',detail:'The screen and body are joined'},
+ {name:'Quality inspection',action:'inspect',prop:'phone',detail:'Workers test the finished phone'},
+ {name:'Packaging and dispatch',action:'pack',prop:'box',detail:'The phone is packed and shipped'}
+];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+function line(ax,ay,bx,by,col='#263b50',lw=10){x.strokeStyle=col;x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()}
+function rr(a,b,w,h,r,fill,stroke='#29445a',lw=4){x.fillStyle=fill;x.strokeStyle=stroke;x.lineWidth=lw;x.beginPath();x.roundRect(a,b,w,h,r);x.fill();if(stroke)x.stroke()}
+function circ(a,b,r,fill,stroke='#29445a'){x.fillStyle=fill;x.strokeStyle=stroke;x.lineWidth=4;x.beginPath();x.arc(a,b,r,0,Math.PI*2);x.fill();if(stroke)x.stroke()}
+function label(t,a,b,size=26,col='#29445a'){x.fillStyle=col;x.font='700 '+size+'px system-ui';x.textAlign='center';x.fillText(t,a,b)}
+function background(t,beat){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dcecf2');g.addColorStop(1,'#a9c5cf');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // windows, beams, pipes
+ for(let i=0;i<3;i++){rr(45+i*220,150,165,180,8,'#f5fbfc','#9bb5bf',5);x.fillStyle='rgba(104,180,205,.18)';x.fillRect(55+i*220,160,145,160)}
+ line(0,410,W,410,'#809ba6',10);line(0,1040,W,1040,'#809ba6',10);
+ x.fillStyle='#c5d5d6';x.fillRect(0,1050,W,230);
+ for(let i=0;i<5;i++){let bx=((i*190-(t*90)%190)+W)%W;rr(bx,390,20,55,7,'#819da8',null)}
+ // conveyor moving belt
+ rr(70,820,580,120,18,'#6e8997','#29445a',6);line(90,880,630,880,'#243b50',12);
+ for(let i=0;i<8;i++){let bx=100+((i*78-t*95)%520+520)%520;circ(bx,895,15,'#e0b35e')}
+}
+function drawPhone(a,b,s=1,opened=false){x.save();x.translate(a,b);x.scale(s,s);rr(-72,-125,144,250,22,'#26394e','#142b40',7);rr(-62,-114,124,225,15,'#78c8d5','#203e56',4);rr(-24,-108,48,7,4,'#21384d',null);circ(0,99,6,'#2c536b',null);if(opened){rr(-150,-100,65,200,9,'#c8dadd');rr(85,-100,65,200,9,'#8eb9c4')}x.restore()}
+function prop(kind,a,b,t){
+ if(kind==='chip'){rr(a-48,b-40,96,80,9,'#29445e','#d5b45d',5);for(let i=0;i<6;i++){line(a-32+i*13,b-40,a-32+i*13,b-53,'#d5b45d',5);line(a-32+i*13,b+40,a-32+i*13,b+53,'#d5b45d',5)}label('CPU',a,b+10,24,'#fff')}
+ else if(kind==='screen'){rr(a-70,b-105,140,210,14,'#29445e');rr(a-59,b-94,118,188,8,'#75cbd7','#e7f6f6',4);label('DISPLAY',a,b+10,18)}
+ else if(kind==='battery'){rr(a-65,b-100,130,200,12,'#34495d','#e3b95e',5);rr(a-20,b-115,40,15,4,'#e3b95e');label('BATTERY',a,b+10,17,'#fff')}
+ else if(kind==='camera'){circ(a,b,68,'#293e53');circ(a,b,42,'#72b8c7');circ(a,b,22,'#1c2d43');circ(a-18,b-18,7,'#fff',null)}
+ else if(kind==='wafer'){circ(a,b,88,'#7cb5c6');for(let i=0;i<5;i++)line(a-60+i*30,b-60,a-60+i*30,b+60,'#d8edf0',2);for(let i=0;i<5;i++)line(a-60,b-60+i*30,a+60,b-60+i*30,'#d8edf0',2)}
+ else if(kind==='board'){rr(a-105,b-70,210,140,12,'#267d69');for(let i=0;i<12;i++)rr(a-80+(i%4)*48,b-48+Math.floor(i/4)*42,28,24,3,'#d2b25e','#174f48',2)}
+ else if(kind==='boxes'||kind==='box'){rr(a-75,b-60,150,120,8,'#bd925f','#795c40',5);line(a,b-58,a,b+58,'#e7c68c',8);line(a-70,b,a+70,b,'#e7c68c',6)}
+ else drawPhone(a,b,.75,true)
+}
+function person(px,ground,t,action,progress,flip=false,scale=1){
+ x.save();x.translate(px,ground);x.scale((flip?-1:1)*scale,scale);
+ const p=progress, walk=Math.sin(t*7)*.6, bob=action==='walk'?Math.abs(Math.sin(t*7))*9:Math.sin(t*3)*2;
+ // action-specific joint targets, angles measured from downward vertical
+ let leftArm=-.25,rightArm=.3,leftLeg=0,rightLeg=0,bodyLean=0;
+ if(action==='walk'){leftArm=-.8*Math.sin(t*7);rightArm=.8*Math.sin(t*7);leftLeg=.65*Math.sin(t*7);rightLeg=-.65*Math.sin(t*7);bodyLean=.08}
+ if(action==='reach'||action==='lift'){rightArm=-1.65*ease(p);leftArm=-.4;bodyLean=.12*ease(p)}
+ if(action==='install'){rightArm=-1.35+Math.sin(t*8)*.08;leftArm=-1.05;bodyLean=.08}
+ if(action==='inspect'){rightArm=-1.25;leftArm=-.9;bodyLean=.1}
+ if(action==='assemble'){rightArm=-1.45;leftArm=-1.3;bodyLean=.08}
+ if(action==='pack'){rightArm=-1.6*ease(p);leftArm=-1.25;bodyLean=.12}
+ const hipY=-150+bob, shoulderY=-300+bob;
+ // shadow
+ x.globalAlpha=.18;circ(0,0,53,'#31495a',null);x.globalAlpha=1;
+ // legs, articulated knees
+ const leg=(side,ang)=>{let hx=side*22, kneeX=hx+Math.sin(ang)*72, kneeY=-75+Math.cos(ang)*72;line(hx,hipY,kneeX,kneeY,'#314b68',25);line(kneeX,kneeY,kneeX+Math.sin(ang+.15)*65,kneeY+Math.cos(ang+.15)*65,'#314b68',22);line(kneeX+Math.sin(ang+.15)*65,kneeY+Math.cos(ang+.15)*65,kneeX+Math.sin(ang+.15)*65+25,-3,'#26394e',16)};
+ leg(-1,leftLeg);leg(1,rightLeg);
+ // body with slight lean
+ x.save();x.translate(0,shoulderY);x.rotate(bodyLean);rr(-42,0,84,155,24,'#258c9b','#263b50',5);rr(-27,35,54,24,7,'#e8bd60','#8a7145',3);x.restore();
+ // neck/head, hardhat
+ rr(-15,shoulderY-24,30,35,8,'#d99b77','#263b50',3);circ(0,shoulderY-76,48,'#e8b18e');
+ // hair + helmet
+ x.fillStyle='#39414a';x.beginPath();x.arc(0,shoulderY-91,47,Math.PI,Math.PI*2);x.fill();
+ rr(-53,shoulderY-123,106,22,10,'#e6b84f','#594b36',4);rr(-34,shoulderY-145,68,28,9,'#e6b84f','#594b36',4);
+ circ(-16,shoulderY-78,4,'#26384a',null);circ(16,shoulderY-78,4,'#26384a',null);
+ x.strokeStyle='#925a4b';x.lineWidth=4;x.beginPath();x.arc(0,shoulderY-59,10,.15,Math.PI-.15);x.stroke();
+ // articulated arms with elbows/wrists
+ const arm=(side,ang)=>{let sx=side*39, sy=shoulderY+28, upper=78, fore=72;let ex=sx+Math.sin(ang)*upper,ey=sy+Math.cos(ang)*upper;let wristAng=ang+(action==='install'?.25:action==='pack'?-.25:0);let wx=ex+Math.sin(wristAng)*fore,wy=ey+Math.cos(wristAng)*fore;line(sx,sy,ex,ey,'#e8b18e',22);circ(ex,ey,12,'#d99b77');line(ex,ey,wx,wy,'#e8b18e',18);circ(wx,wy,13,'#d99b77');};
+ arm(-1,leftArm);arm(1,rightArm);
+ x.restore();
+}
+function render(sec){
+ const beatLen=duration/beats.length,idx=Math.min(beats.length-1,Math.floor(sec/beatLen)),local=(sec-idx*beatLen)/beatLen,b=beats[idx],t=sec;
+ background(t,b);x.save();
+ // camera drift and purposeful focus shift
+ let cam=idx%2===0?-12:12;x.translate(cam*Math.sin(local*Math.PI),0);
+ // machine station and object
+ rr(410,650,245,175,18,'#718b99','#29445a',6);rr(430,670,205,38,8,'#d9e7e9','#29445a',3);label('ASSEMBLY LINE',532,730,19);
+ const objectX=500,objectY=560;
+ if(b.prop==='phone')drawPhone(objectX,objectY,.72,idx<8);
+ else prop(b.prop,objectX,objectY,t);
+ // object moves to worker hand during pick/install actions
+ const handX=300+ease(local)*70,handY=600-ease(local)*75;
+ if(['lift','install','assemble','pack'].includes(b.action)){
+   if(local>.25&&local<.78){x.save();x.globalAlpha=.95;prop(b.prop==='phone'?'chip':b.prop,handX,handY,t);x.restore()}
+ }
+ // second worker in the back, active machinery and moving parts
+ person(610,1010,t+1,'inspect',local,true,.72);
+ person(235,1030,t,b.action,local,false,1.08);
+ // worker motion through walk beat
+ if(b.action==='walk'){x.save();x.translate(-110*ease(local),0);person(235,1030,t,'walk',local,false,1.08);x.restore()}
+ // sparks / scanner / package activity
+ for(let i=0;i<8;i++){let q=(t*70+i*91)%600;circ(95+q,790+Math.sin(t*5+i)*10,4,'#e8bd60',null)}
+ if(idx===8){x.strokeStyle='#42c5d0';x.lineWidth=8;x.beginPath();x.arc(500,550,115+Math.sin(t*6)*8,0,Math.PI*2);x.stroke()}
+ if(idx===9){let bx=450+Math.sin(t*1.4)*25;rr(bx,480,145,120,10,'#b98d5d','#76583c',5);line(bx+70,482,bx+70,598,'#f0d39b',9)}
+ x.restore();
+ // title panel and timed action caption
+ x.fillStyle='rgba(14,31,49,.86)';x.beginPath();x.roundRect(38,45,644,190,24);x.fill();
+ label('HOW A SMARTPHONE IS MADE',360,105,27,'#ffffff');
+ x.fillStyle='#aee9ed';x.font='700 23px system-ui';x.textAlign='center';x.fillText('STEP '+(idx+1)+' / '+beats.length,360,151);
+ x.fillStyle='#ffffff';x.font='600 25px system-ui';wrapText(b.detail,360,195,590,31);
+ // progress
+ rr(50,1190,620,18,9,'rgba(255,255,255,.35)',null);rr(50,1190,620*sec/duration,18,9,'#42b9c7',null);
+ label(Math.floor(sec)+'s / '+duration+'s',360,1250,19,'#ffffff');
+}
+function wrapText(str,cx,y,max,lineH){let words=str.split(' '),lineText='',lines=[];for(const word of words){let test=lineText?lineText+' '+word:word;if(x.measureText(test).width>max&&lineText){lines.push(lineText);lineText=word}else lineText=test}if(lineText)lines.push(lineText);lines.slice(0,2).forEach((s,i)=>x.fillText(s,cx,y+i*lineH))}
+function tick(now){if(!playing)return;elapsed=Math.min(duration,(now-started)/1000);render(elapsed);if(elapsed>=duration){playing=false;$('status').textContent='Preview complete.';return}raf=requestAnimationFrame(tick)}
+function play(){duration=+$('duration').value;playing=true;started=performance.now()-elapsed*1000;$('status').textContent='Playing silent preview…';cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(elapsed>=duration)elapsed=0;play()};
+$('pause').onclick=()=>{playing=false;cancelAnimationFrame(raf);$('status').textContent='Paused at '+Math.floor(elapsed)+'s.'};
+$('duration').onchange=()=>{duration=+$('duration').value;elapsed=0;render(0)};
+$('export').onclick=async()=>{
+ duration=+$('duration').value;elapsed=0;render(0);
+ if(!c.captureStream||!window.MediaRecorder){$('status').textContent='Is browser mein video export supported nahi hai. Preview available hai.';return}
+ const stream=c.captureStream(30);let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='phone-manufacturing-explainer.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent='Export ready. Format: WebM. Check playback on your phone before editing.'};recorder.start(500);
+ const start=performance.now();const frame=now=>{let s=Math.min(duration,(now-start)/1000);render(s);$('status').textContent='Rendering silent video: '+Math.floor(s)+' / '+duration+' sec';if(s<duration)requestAnimationFrame(frame);else recorder.stop()};requestAnimationFrame(frame);
+ }catch(err){$('status').textContent='Export failed: '+err.message}
+};
+render(0);
+})();
+</script></body></html>
