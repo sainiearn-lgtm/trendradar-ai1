@@ -256,51 +256,50 @@
     html { scroll-behavior:smooth; scroll-padding-top:90px; }
 
 
-    /* Animation Studio — Phase 1 UI only */
-    .animation-studio { margin-top:22px; padding:clamp(16px,3vw,24px); border:1px solid rgba(101,238,224,.28); border-radius:20px; background:linear-gradient(145deg,rgba(20,36,58,.96),rgba(17,31,51,.96)); box-shadow:var(--shadow); }
-    .animation-studio .studio-kicker { color:var(--cyan); font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
-    .animation-studio h2 { margin:5px 0 7px; font-size:clamp(23px,4vw,32px); }
-    .animation-studio .studio-intro { color:var(--muted); max-width:760px; margin:0 0 18px; }
-    .animation-studio .studio-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .animation-studio .studio-mode { display:flex; flex-direction:column; gap:10px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.035); color:var(--text); text-align:left; cursor:pointer; }
-    .animation-studio .studio-mode[aria-pressed="true"] { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(101,238,224,.14); background:rgba(101,238,224,.07); }
-    .animation-studio .studio-mode img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:#17263a; }
-    .animation-studio .studio-mode strong { font-size:16px; }
-    .animation-studio .studio-mode small { color:var(--muted); line-height:1.45; }
-    .animation-studio .studio-form { display:grid; grid-template-columns:1fr 180px; gap:12px; margin-top:18px; }
-    .animation-studio .studio-field { width:100%; min-width:0; padding:12px 13px; color:var(--text); background:#102039; border:1px solid var(--line); border-radius:10px; }
-    .animation-studio .studio-field::placeholder { color:#9eafc5; }
-    .animation-studio .studio-submit { margin-top:12px; }
-    .animation-studio .studio-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
-    .animation-studio .studio-status { min-height:22px; margin-top:12px; color:var(--cyan); font-size:13px; }
-    @media(max-width:680px) {
-      .animation-studio .studio-grid { grid-template-columns:1fr; }
-      .animation-studio .studio-form { grid-template-columns:1fr; }
-      .animation-studio .studio-mode { padding:12px; }
-    }
-
-    /* Animation Studio Phase 2: lightweight, silent canvas renderer */
-    .studio-output { margin-top:20px; padding:18px; border:1px solid #c9eeea; border-radius:16px; background:linear-gradient(145deg,#f8fdfd,#f1f7ff); }
-    .studio-output-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-    .studio-output-head strong,.studio-output-head small { display:block; color:#17263b; }
-    .studio-output-head small { color:#64748b; font-size:11px; margin-top:3px; }
-    .studio-live-dot { color:#168653; font-size:11px; font-weight:800; }
-    .studio-actions { display:flex; gap:9px; flex-wrap:wrap; }
-    .studio-progress { height:7px; overflow:hidden; background:#dfe9f2; border-radius:20px; margin-top:14px; }
-    .studio-progress span { display:block; width:0; height:100%; background:linear-gradient(90deg,#17aaa2,#548de0); transition:width .2s linear; }
-    .animation-preview { display:block; width:min(100%,270px); max-height:480px; margin:14px auto 0; border-radius:14px; background:#101827; box-shadow:0 8px 24px rgba(25,45,70,.14); }
-    .animation-download { display:inline-block; margin-top:12px; text-decoration:none; }
-    .studio-mode[aria-pressed="true"] { border-color:#078f91; box-shadow:0 0 0 3px rgba(7,143,145,.12); }
-    .studio-mode:disabled { opacity:.55; }
-    @media(max-width:700px) { .studio-actions > button { flex:1 1 100%; } .studio-output { padding:14px; } }
-
-  
+    /* Animation Studio: topic-led scene planning and local silent rendering */
+    .animation-studio{margin-top:22px;padding:clamp(16px,3vw,24px);border:1px solid #c9eeea;border-radius:20px;background:linear-gradient(145deg,#fff,#f3f8ff);box-shadow:var(--shadow)}
+    .animation-studio .studio-kicker{color:#078f91;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+    .animation-studio h2{margin:5px 0 7px;font-size:clamp(23px,4vw,32px);color:#17263b}
+    .animation-studio .studio-intro{color:#52647a;max-width:760px;margin:0 0 14px}
+    .animation-studio .studio-note{color:#64748b;font-size:12px;margin:10px 0 0}
+    .animation-studio .studio-note strong,.animation-studio .studio-note small{display:block}
+    .animation-studio .studio-note strong{color:#24364d;margin-bottom:3px}
+    .studio-mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+    .studio-mode{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border:1px solid #dce5ef;border-radius:14px;background:#fff;color:#17263b;text-align:left}
+    .studio-mode[aria-pressed="true"]{border:2px solid #078f91;padding:11px;box-shadow:0 0 0 3px rgba(7,143,145,.09)}
+    .studio-mode strong{font-size:14px}.studio-mode small{color:#64748b;line-height:1.45}
+    .studio-mode-art{height:86px;position:relative;display:block;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 50% 50%,#314d73,#101d32 70%)}
+    .studio-mode-art i,.studio-mode-art b,.studio-mode-art em{position:absolute;display:block}
+    .art-3d i{width:78px;height:34px;left:calc(50% - 39px);top:26px;border:5px solid #68d9e5;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 16px #51b5dc}
+    .art-3d b{width:26px;height:26px;left:calc(50% - 13px);top:30px;border-radius:50%;background:#050912;box-shadow:0 0 15px #fff}
+    .art-motion{background:linear-gradient(135deg,#edf8ff,#d9f2ed)}
+    .art-motion i{left:12%;top:25px;width:25%;height:32px;border:2px solid #168e98;border-radius:7px;background:#fff}
+    .art-motion b{left:39%;top:25px;width:25%;height:32px;border:2px solid #477ac1;border-radius:7px;background:#fff}
+    .art-motion em{left:67%;top:25px;width:25%;height:32px;border:2px solid #168e98;border-radius:7px;background:#fff}
+    .animation-studio .studio-form{display:grid;grid-template-columns:1fr 180px;gap:12px;margin-top:16px}
+    .animation-studio .studio-topic-field{grid-column:1/-1}
+    .animation-studio .studio-field{width:100%;min-width:0;padding:12px 13px;color:#17263b;background:#fff;border:1px solid #d7e1ec;border-radius:10px}
+    .animation-studio .studio-field::placeholder{color:#91a0b3}
+    .animation-studio label{color:#52647a;font-size:11px;font-weight:700}
+    .animation-studio .studio-submit{margin-top:12px}
+    .animation-studio .studio-status{min-height:22px;margin-top:12px;color:#087f80;font-size:13px}
     .studio-scene-preview{display:grid;gap:10px;margin-top:14px}
-    .studio-scene-card{padding:12px;border:1px solid var(--border,#dbe3ec);border-radius:12px;background:var(--card,#fff);color:var(--text,#172033)}
+    .studio-scene-card{padding:12px;border:1px solid #dce5ef;border-radius:12px;background:#fff;color:#17263b}
     .studio-scene-card strong{display:block;margin-bottom:5px}
-    .studio-scene-card p{margin:5px 0;font-size:13px;line-height:1.45}
-    .studio-scene-meta{font-size:11px;opacity:.72}
-    .studio-script-preview{white-space:pre-wrap;line-height:1.55;padding:12px;border-radius:12px;background:rgba(80,120,160,.08);font-size:13px}
+    .studio-scene-card p{margin:5px 0;font-size:13px;line-height:1.45;color:#52647a}
+    .studio-scene-meta{font-size:11px;color:#64748b}
+    .studio-script-preview{white-space:pre-wrap;line-height:1.55;padding:12px;border-radius:12px;background:#f1f6fb;font-size:13px;color:#24364d}
+    .studio-output{margin-top:20px;padding:18px;border:1px solid #c9eeea;border-radius:16px;background:linear-gradient(145deg,#f8fdfd,#f1f7ff)}
+    .studio-output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .studio-output-head strong,.studio-output-head small{display:block;color:#17263b}
+    .studio-output-head small{color:#64748b;font-size:11px;margin-top:3px}
+    .studio-live-dot{color:#168653;font-size:11px;font-weight:800}
+    .studio-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .studio-progress{height:7px;overflow:hidden;background:#dfe9f2;border-radius:20px;margin-top:14px}
+    .studio-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#17aaa2,#548de0);transition:width .15s linear}
+    .animation-preview{display:block;width:min(100%,270px);max-height:480px;margin:14px auto 0;border-radius:14px;background:#101827;box-shadow:0 8px 24px rgba(25,45,70,.14)}
+    .animation-download{display:inline-block;margin-top:12px;text-decoration:none}
+    @media(max-width:680px){.studio-mode-picker{grid-template-columns:1fr}.animation-studio .studio-form{grid-template-columns:1fr}.animation-studio .studio-topic-field{grid-column:auto}.studio-actions>button{flex:1 1 100%}.studio-output{padding:14px}}
 
   </style>
 </head>
@@ -498,39 +497,41 @@
     </section>
 
     <section class="animation-studio" id="animationStudio" aria-labelledby="animationStudioTitle">
-      <div class="studio-kicker">Mobile-first · Silent video creator</div>
+      <div class="studio-kicker">Mobile-first · silent video creator</div>
       <h2 id="animationStudioTitle">Animation Studio</h2>
-      <p class="studio-intro">Apna niche aur topic chuno. 1–2 minute ki vertical video ke liye visual style select karo. Voiceover aur final editing tum khud kar sakte ho.</p>
-      <div class="studio-note">
-        <strong>AI Animated Explainer · Silent output</strong>
-        <small>AI script + topic-based scene plan. No presenter, no voice. You will add your own presenter and voice later while editing.</small>
+      <p class="studio-intro">Topic ke hisaab se animated visuals banao. Presenter tum khud rahoge; apni recording aur voice baad mein editor mein add karna.</p>
+      <div class="studio-note"><strong>Silent educational animation</strong><small>No AI presenter, no avatar, no voice or music. Video mein sirf topic-specific visuals aur short labels honge.</small></div>
+      <div class="studio-mode-picker" role="group" aria-label="Choose animation style">
+        <button class="studio-mode" type="button" data-animation-mode="3d" aria-pressed="true">
+          <span class="studio-mode-art art-3d" aria-hidden="true"><i></i><b></b></span>
+          <strong>🌌 3D Animated Story</strong>
+          <small>Depth-style scenes, moving camera, orbit, particles, planets, space and object animation.</small>
+        </button>
+        <button class="studio-mode" type="button" data-animation-mode="motion" aria-pressed="false">
+          <span class="studio-mode-art art-motion" aria-hidden="true"><i></i><b></b><em></em></span>
+          <strong>📊 Motion Graphics</strong>
+          <small>Animated diagrams, maps-style layouts, labels, arrows, charts and step-by-step explainers.</small>
+        </button>
       </div>
       <div class="studio-form">
-        <input class="studio-field" id="animationNiche" maxlength="80" placeholder="Your niche (e.g. Technology, History, Education)" aria-label="Your niche">
-        <select class="studio-field" id="animationDuration" aria-label="Video duration">
-          <option value="60">1 minute</option>
-          <option value="90" selected>90 seconds</option>
-          <option value="120">2 minutes</option>
-        </select>
-        <input class="studio-field" id="animationTopic" maxlength="180" placeholder="Video topic (e.g. How black holes work)" aria-label="Video topic" style="grid-column:1/-1">
+        <div><label for="animationNiche">YOUR CREATOR NICHE</label><input class="studio-field" id="animationNiche" maxlength="80" placeholder="e.g. Science, History, Technology"></div>
+        <div><label for="animationDuration">VIDEO DURATION</label><select class="studio-field" id="animationDuration"><option value="60">1 minute</option><option value="90" selected>90 seconds</option><option value="120">2 minutes</option></select></div>
+        <div class="studio-topic-field"><label for="animationTopic">VIDEO TOPIC</label><input class="studio-field" id="animationTopic" maxlength="180" placeholder="e.g. How black holes work"></div>
       </div>
-      <button class="btn studio-submit" id="animationPrepareBtn" type="button">Prepare video brief</button>
-      <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Niche aur topic enter karke AI Scene Plan banayein.</div>
+      <button class="btn studio-submit" id="animationPrepareBtn" type="button">✨ Create AI script + scene plan</button>
+      <div class="studio-status" id="animationStudioStatus" role="status" aria-live="polite">Niche aur topic enter karke scene plan banayein.</div>
       <div id="animationScenePreview" class="studio-scene-preview" aria-live="polite"></div>
       <div class="studio-output" id="animationOutput">
-        <div class="studio-output-head">
-          <div><strong>Silent video output</strong><small>9:16 vertical · no voice · browser rendering on your phone</small></div>
-          <span class="studio-live-dot">● Local render</span>
-        </div>
+        <div class="studio-output-head"><div><strong>Silent animation video</strong><small>9:16 vertical · 480 × 854 · rendered on your phone · no server video processing</small></div><span class="studio-live-dot">● On-device render</span></div>
         <div class="studio-actions">
-          <button class="btn" id="animationGenerateBtn" type="button" disabled>Video rendering · Phase 3</button>
-          <button class="btn secondary" id="animationCancelBtn" type="button" disabled>Cancel</button>
+          <button class="btn" id="animationGenerateBtn" type="button" disabled>🎬 Render silent video</button>
+          <button class="btn secondary" id="animationCancelBtn" type="button" disabled>Cancel render</button>
         </div>
         <div class="studio-progress" id="animationProgress" aria-hidden="true"><span id="animationProgressBar"></span></div>
-        <div class="studio-status" id="animationRenderStatus" role="status" aria-live="polite">Phase 1 creates the AI script and scene plan. Visual asset generation and video export arrive in later phases.</div>
+        <div class="studio-status" id="animationRenderStatus" role="status" aria-live="polite">Pehle AI scene plan banayein. Uske baad video render kar sakte hain.</div>
         <video id="animationPreview" class="animation-preview" controls playsinline hidden></video>
         <a id="animationDownload" class="btn secondary animation-download" hidden>⬇ Download silent video</a>
-        <p class="studio-note">Abhi Phase 1 mein AI script aur scene plan preview hoga. Actual visual generation aur silent video export agle phases mein add honge.</p>
+        <p class="studio-note">Render ke dauran page khula rakhein aur mobile screen lock na hone dein. Browser ke support ke hisaab se MP4 ya WebM milega. Apni presenter recording aur voice baad mein add karein.</p>
       </div>
     </section>
 
@@ -2284,233 +2285,397 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
 
   loadTrends();
 
-  // Animation Studio Phase 2 — presenter + motion graphics, rendered locally and silently.
+  // Animation Studio: AI scene plan + two topic-aware local visual renderers.
   (() => {
-    const prepare = $("animationPrepareBtn");
-    const generate = $("animationGenerateBtn");
-    const cancel = $("animationCancelBtn");
-    const status = $("animationStudioStatus");
-    const renderStatus = $("animationRenderStatus");
-    const progressBar = $("animationProgressBar");
-    const preview = $("animationPreview");
-    const download = $("animationDownload");
-    const scenePreview = $("animationScenePreview");
-    if (!prepare || !generate || !status || !renderStatus || !scenePreview) return;
+    const $id = id => document.getElementById(id);
+    const prepare = $id("animationPrepareBtn");
+    const generate = $id("animationGenerateBtn");
+    const cancel = $id("animationCancelBtn");
+    const status = $id("animationStudioStatus");
+    const renderStatus = $id("animationRenderStatus");
+    const progressBar = $id("animationProgressBar");
+    const preview = $id("animationPreview");
+    const download = $id("animationDownload");
+    const scenePreview = $id("animationScenePreview");
+    if (!prepare || !generate || !cancel || !status || !renderStatus || !scenePreview) return;
 
-    // Phase 1 prepares the AI narration and structured scene plan only.
-    const selectedMode = "silent-animation";
-    let renderCancelled = false;
+    let mode = "3d";
+    let plan = null;
+    let cancelled = false;
+    let activeStream = null;
     let outputUrl = null;
-    let currentAnimationPlan = null;
-    generate.disabled = true;
-    cancel.disabled = true;
+    let rendering = false;
+
+    document.querySelectorAll("[data-animation-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (rendering) return;
+        mode = button.dataset.animationMode === "motion" ? "motion" : "3d";
+        document.querySelectorAll("[data-animation-mode]").forEach(item => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+        renderStatus.textContent = mode === "3d"
+          ? "3D Animated Story selected · topic-specific depth, camera movement and animated objects."
+          : "Motion Graphics selected · diagrams, labels, arrows and animated explainers.";
+      });
+    });
 
     const getBrief = () => {
-      const niche = $("animationNiche").value.trim();
-      const topic = $("animationTopic").value.trim();
-      const duration = Number($("animationDuration").value);
-      if (!niche || !topic) throw new Error("Apna niche aur video topic dono enter karein.");
-      if (![60,90,120].includes(duration)) throw new Error("Duration 1, 1.5 ya 2 minute select karein.");
+      const niche = $id("animationNiche").value.trim();
+      const topic = $id("animationTopic").value.trim();
+      const duration = Number($id("animationDuration").value);
+      if (niche.length < 2 || topic.length < 2) throw new Error("Apna niche aur video topic dono enter karein.");
+      if (![60, 90, 120].includes(duration)) throw new Error("1, 1.5 ya 2 minute duration select karein.");
       return {niche, topic, duration};
     };
 
-    function showAnimationPlan(plan) {
-      scenePreview.replaceChildren();
-      const scriptTitle = document.createElement("strong");
-      scriptTitle.textContent = "AI narration script";
-      const script = document.createElement("div");
-      script.className = "studio-script-preview";
-      script.textContent = plan.script || "";
-      scenePreview.append(scriptTitle, script);
+    function addText(parent, tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = value || "";
+      parent.appendChild(node);
+      return node;
+    }
 
-      const heading = document.createElement("strong");
-      heading.textContent = "Scene-by-scene visual plan · " + plan.scene_count + " scenes";
-      scenePreview.append(heading);
-      (plan.scenes || []).forEach(scene => {
+    function showPlan(data) {
+      scenePreview.replaceChildren();
+      addText(scenePreview, "strong", "", "AI narration script");
+      addText(scenePreview, "div", "studio-script-preview", data.script || "");
+      addText(scenePreview, "strong", "", "Topic-specific visual scenes · " + data.scene_count + " scenes");
+      (data.scenes || []).forEach(scene => {
         const card = document.createElement("article");
         card.className = "studio-scene-card";
-        const title = document.createElement("strong");
-        title.textContent = "Scene " + scene.scene_number + " · " + scene.duration_seconds + " sec";
-        const visual = document.createElement("p");
-        visual.textContent = "What audience sees: " + scene.visual_description;
-        const motion = document.createElement("p");
-        motion.textContent = "Animation: " + scene.motion;
-        const narration = document.createElement("p");
-        narration.textContent = "Narration: " + scene.narration;
-        const query = document.createElement("p");
-        query.textContent = "Visual search: " + (scene.image_search_query || "Will be prepared in Phase 2");
-        const meta = document.createElement("div");
-        meta.className = "studio-scene-meta";
-        meta.textContent = "Visual type: " + scene.visual_type + (scene.on_screen_text ? " · Screen label: " + scene.on_screen_text : "");
-        card.append(title, visual, motion, narration, query, meta);
-        scenePreview.append(card);
+        addText(card, "strong", "", "Scene " + scene.scene_number + " · " + scene.duration_seconds + " sec");
+        addText(card, "p", "", "Audience visual: " + scene.visual_description);
+        addText(card, "p", "", "Movement: " + scene.motion);
+        addText(card, "p", "", "Narration reference: " + scene.narration);
+        addText(card, "p", "", "Scene label: " + (scene.on_screen_text || "Auto title"));
+        addText(card, "div", "studio-scene-meta", "Visual: " + scene.visual_type + " · Transition: " + scene.transition);
+        scenePreview.appendChild(card);
       });
     }
 
     prepare.addEventListener("click", async () => {
       let brief;
-      try { brief = getBrief(); }
-      catch (error) { status.textContent = error.message; return; }
+      try { brief = getBrief(); } catch (error) { status.textContent = error.message; return; }
       prepare.disabled = true;
-      prepare.textContent = "AI script aur scenes bana raha hai…";
-      status.textContent = "Gemini topic samajhkar narration aur topic-specific visual scenes plan kar raha hai. Thoda waqt lag sakta hai.";
+      generate.disabled = true;
+      prepare.textContent = "AI scenes prepare ho rahe hain…";
+      status.textContent = "Gemini topic ko samajhkar script aur alag-alag visual scenes bana raha hai.";
       scenePreview.replaceChildren();
-      currentAnimationPlan = null;
+      plan = null;
       try {
-        const plan = await readJson(await fetch(apiUrl("/api/animation/plan"), {
+        const response = await fetch(apiUrl("/api/animation/plan"), {
           method: "POST",
           headers: {"Content-Type":"application/json", "Accept":"application/json"},
           body: JSON.stringify({niche:brief.niche, topic:brief.topic, duration:brief.duration, language:"Hindi"})
-        }));
-        currentAnimationPlan = plan;
-        showAnimationPlan(plan);
-        status.textContent = "AI plan ready · " + plan.scene_count + " scenes · " + plan.duration + " seconds. Phase 1 complete.";
-        renderStatus.textContent = "Scene plan ready. Phase 2 will create the actual scene visuals; Phase 3 will compose and export the silent video.";
+        });
+        const data = await readJson(response);
+        if (!data || !Array.isArray(data.scenes) || data.scenes.length < 3 || !data.script) {
+          throw new Error("AI ne complete scene plan nahi diya. Dobara try karein.");
+        }
+        plan = data;
+        showPlan(data);
+        generate.disabled = false;
+        status.textContent = "Scene plan ready · " + data.scene_count + " scenes · " + data.duration + " seconds. Ab render kar sakte hain.";
+        renderStatus.textContent = "Ready · " + (mode === "3d" ? "3D Animated Story" : "Motion Graphics") + " · " + data.duration + " sec silent output.";
       } catch (error) {
-        status.textContent = "AI plan nahi ban paya: " + error.message;
+        status.textContent = "AI scene plan nahi ban paya: " + (error.message || "Unknown error");
       } finally {
         prepare.disabled = false;
-        prepare.textContent = "Regenerate AI script + scene plan";
+        prepare.textContent = "↻ Regenerate AI script + scenes";
       }
     });
 
-    function roundedRect(ctx, x, y, w, h, radius) {
-      const r = Math.min(radius, w/2, h/2);
-      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
-      ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r);
-      ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const hash = value => {
+      let h = 2166136261;
+      for (let i = 0; i < String(value).length; i++) h = Math.imul(h ^ String(value).charCodeAt(i), 16777619);
+      return h >>> 0;
+    };
+    const has = (text, words) => words.some(word => text.includes(word));
+    function topicKind(brief, scene) {
+      const text = (brief.topic + " " + scene.visual_description + " " + scene.image_search_query + " " + scene.narration).toLowerCase();
+      if (has(text, ["black hole","blackhole","ब्लैक होल","event horizon","accretion","gravitational lens"])) return "blackhole";
+      if (has(text, ["solar system","planet","ग्रह","सूर्य","sun","moon","चंद्रमा","mars","मंगल","earth","पृथ्वी"])) return "space";
+      if (has(text, ["dna","cell","कोशिका","molecule","molecular","atom","अणु","परमाणु","brain","दिमाग","न्यूरॉन","neuron"])) return "science";
+      if (has(text, ["volcano","ज्वालामुखी","earthquake","भूकंप","ocean","समुद्र","mountain","पर्वत"])) return "nature";
+      if (has(text, ["history","historical","kingdom","empire","इतिहास","साम्राज्य","civilization","सभ्यता","fort","किला"])) return "history";
+      if (has(text, ["map","location","देश","भारत","india","city","शहर","राज्य"])) return "map";
+      return "concept";
     }
-    function wrapText(ctx, text, maxWidth, maxLines=3) {
-      const words = String(text).split(/\s+/);
-      const lines=[]; let line="";
-      for (const word of words) {
-        const next = line ? line+" "+word : word;
-        if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line=word; }
-        else line=next;
+
+    function background(ctx, w, h, seed, time, dark) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, dark ? "#081326" : "#edf6ff");
+      grad.addColorStop(1, dark ? "#172c4a" : "#dcecf5");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 54; i++) {
+        const x = ((hash(seed + ":" + i) % 10000) / 10000) * w;
+        const y = ((hash(i + ":" + seed) % 10000) / 10000) * h;
+        const r = 0.8 + (i % 3) * 0.45;
+        ctx.globalAlpha = dark ? 0.22 + 0.45 * (0.5 + 0.5 * Math.sin(time * 1.7 + i)) : 0.12;
+        ctx.fillStyle = dark ? "#d9f5ff" : "#4b7893";
+        ctx.beginPath(); ctx.arc((x + time * (i % 4 + 1) * 2) % w, y, r, 0, Math.PI * 2); ctx.fill();
       }
-      if (line) lines.push(line);
-      if (lines.length > maxLines) { lines.length=maxLines; lines[maxLines-1]=lines[maxLines-1].replace(/[.…]*$/,"")+"…"; }
-      return lines;
+      ctx.globalAlpha = 1;
     }
-    function drawScene(ctx, w, h, brief, scene, sceneIndex, totalScenes, t) {
-      const p = Math.max(0, Math.min(1, t));
-      const pulse = .5 + .5*Math.sin(t*2.4);
-      const hue = [178,207,224,194,215,186][sceneIndex%6];
-      const bg = ctx.createLinearGradient(0,0,w,h);
-      bg.addColorStop(0, "hsl("+hue+",55%,16%)");
-      bg.addColorStop(1, "hsl("+(hue+34)+",60%,8%)");
-      ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
-      // Soft moving graphic orbs.
-      for(let i=0;i<5;i++){
-        const x=w*(.12+i*.21)+Math.sin(t*.7+i)*w*.035;
-        const y=h*(.18+(i%3)*.25)+Math.cos(t*.6+i)*h*.025;
-        const radius=w*(.055+(i%2)*.025);
-        const glow=ctx.createRadialGradient(x,y,0,x,y,radius*2.8);
-        glow.addColorStop(0,"hsla("+(hue+i*13)+",90%,68%,.20)");
-        glow.addColorStop(1,"hsla("+(hue+i*13)+",90%,60%,0)");
-        ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(x,y,radius*2.8,0,Math.PI*2); ctx.fill();
+
+    function glowCircle(ctx, x, y, radius, inner, outer) {
+      const g = ctx.createRadialGradient(x, y, radius * 0.05, x, y, radius);
+      g.addColorStop(0, inner); g.addColorStop(1, outer);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawBlackHole(ctx, w, h, scene, p, time, seed) {
+      const cx = w * (0.5 + Math.sin(time * 0.23) * 0.025);
+      const cy = h * 0.46;
+      const scale = 0.82 + 0.08 * Math.sin(time * 0.7);
+      const rx = w * 0.39 * scale, ry = h * 0.115 * scale;
+      glowCircle(ctx, cx, cy, w * 0.43, "rgba(77,164,255,.18)", "rgba(10,18,40,0)");
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(-0.12);
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * (0.65 + i * 0.1), ry * (0.7 + i * 0.12), 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(" + (100 + i * 22) + "," + (190 + i * 8) + ",255," + (0.18 + 0.1 * Math.sin(time * 2 + i)) + ")";
+        ctx.lineWidth = 4 + i * 1.8; ctx.shadowBlur = 16; ctx.shadowColor = "#63cfff"; ctx.stroke();
       }
-      ctx.fillStyle="rgba(255,255,255,.08)"; roundedRect(ctx,34,42,w-68,52,18); ctx.fill();
-      ctx.fillStyle="#8ff5e8"; ctx.font="bold 19px Arial"; ctx.fillText("TRENDRADAR  /  "+brief.niche.toUpperCase().slice(0,24),52,75);
-      ctx.fillStyle="rgba(255,255,255,.55)"; ctx.font="bold 16px Arial"; ctx.fillText("VISUAL STORY  "+String(sceneIndex+1).padStart(2,"0")+" / "+totalScenes,42,145);
-      const cardY=h*.30 + Math.sin(t*1.3)*7;
-      ctx.save(); ctx.translate(w/2,cardY); ctx.rotate(Math.sin(t*.8)*.008);
-      ctx.fillStyle="rgba(255,255,255,.10)"; roundedRect(ctx,-w*.405,-h*.105,w*.81,h*.28,26); ctx.fill();
-      ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2; roundedRect(ctx,-w*.405,-h*.105,w*.81,h*.28,26); ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 34; i++) {
+        const a = i * 0.61 + time * (0.55 + (i % 4) * 0.09);
+        const r = 0.72 + (i % 9) * 0.035;
+        const x = Math.cos(a) * rx * r, y = Math.sin(a) * ry * r;
+        ctx.fillStyle = i % 3 ? "rgba(255,184,104,.9)" : "rgba(170,231,255,.95)";
+        ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 4) * 0.65, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
-      ctx.textAlign="center";
-      ctx.fillStyle="#8ff5e8"; ctx.font="bold 24px Arial"; ctx.fillText(scene.kicker,w/2,h*.29);
-      ctx.fillStyle="#fff"; ctx.font="800 46px Arial, 'Noto Sans Devanagari', sans-serif";
-      const titleLines=wrapText(ctx,scene.title,w*.78,3);
-      titleLines.forEach((line,i)=>ctx.fillText(line,w/2,h*.39+i*59));
-      ctx.fillStyle="rgba(255,255,255,.78)"; ctx.font="24px Arial, 'Noto Sans Devanagari', sans-serif";
-      const subLines=wrapText(ctx,scene.body,w*.76,3);
-      subLines.forEach((line,i)=>ctx.fillText(line,w/2,h*.61+i*38));
-      // Animated progress motif and scene marker.
-      const barW=w*.70, barY=h*.82;
-      ctx.fillStyle="rgba(255,255,255,.18)"; roundedRect(ctx,(w-barW)/2,barY,barW,9,8); ctx.fill();
-      ctx.fillStyle="#8ff5e8"; roundedRect(ctx,(w-barW)/2,barY,barW*Math.max(.04,p),9,8); ctx.fill();
-      ctx.fillStyle="rgba(255,255,255,.82)"; ctx.font="bold 18px Arial, 'Noto Sans Devanagari', sans-serif"; ctx.fillText("NICHE  ·  "+brief.niche.slice(0,30),w/2,h*.865);
-      ctx.fillStyle="rgba(255,255,255,.7)"; ctx.font="17px Arial, 'Noto Sans Devanagari', sans-serif"; ctx.fillText("TOPIC  ·  "+brief.topic.slice(0,38),w/2,h*.90);
-      ctx.fillStyle="rgba(255,255,255,.42)"; ctx.font="15px Arial"; ctx.fillText("Silent visuals · Add your own voice after download",w/2,h*.94);
+      glowCircle(ctx, cx, cy, w * 0.135, "rgba(0,0,0,1)", "rgba(0,0,0,.97)");
+      ctx.strokeStyle = "rgba(220,245,255,.75)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.14, h * 0.045, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      ctx.strokeStyle = "rgba(105,191,255,.55)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.17, h * 0.07, 0, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = "16px Arial"; ctx.textAlign = "center";
+      ctx.fillText("EVENT HORIZON", cx, cy + h * 0.16);
+      ctx.textAlign = "left";
+    }
+
+    function drawSpace(ctx, w, h, scene, p, time, seed) {
+      const cx = w * 0.5, cy = h * 0.46;
+      if (has((scene.visual_description + " " + scene.narration).toLowerCase(), ["earth","पृथ्वी"])) {
+        glowCircle(ctx, cx, cy, w * 0.30, "rgba(89,194,255,.95)", "rgba(20,67,135,.2)");
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, w * 0.24, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = "#146ca2"; ctx.fillRect(cx-w*.25,cy-w*.25,w*.5,w*.5);
+        ctx.fillStyle = "#3fc28a";
+        for (let i=0;i<8;i++){ctx.beginPath();ctx.ellipse(cx+Math.sin(i*2+time*.15)*w*.09,cy+Math.cos(i*3)*w*.08,w*.04,w*.09,i*.7,0,Math.PI*2);ctx.fill();}
+        ctx.strokeStyle="rgba(220,248,255,.35)";ctx.lineWidth=2;
+        for(let i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,w*(.08+Math.abs(i)*.035),w*.24,0,0,Math.PI*2);ctx.stroke();}
+        ctx.restore();
+      } else {
+        glowCircle(ctx, cx, cy, w * 0.19, "rgba(255,232,154,1)", "rgba(255,129,36,.08)");
+        ctx.strokeStyle = "rgba(166,209,255,.5)"; ctx.lineWidth = 2;
+        for (let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(cx,cy,w*(.23+i*.075),h*(.07+i*.025),-.2,0,Math.PI*2);ctx.stroke();}
+        for (let i=0;i<5;i++){
+          const a=time*(.45+i*.08)+i*1.2, rx=w*(.23+i*.075), ry=h*(.07+i*.025);
+          glowCircle(ctx,cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,7+i%3*2,["#b9e7ff","#f2c78b","#d8dce8"][i%3],"rgba(100,150,210,0)");
+        }
+      }
+    }
+
+    function drawScience(ctx, w, h, scene, p, time) {
+      const cx=w*.5, cy=h*.45, dna=has((scene.visual_description+" "+scene.narration).toLowerCase(),["dna","डीएनए"]);
+      if(dna){
+        ctx.lineWidth=4;
+        for(let i=0;i<22;i++){
+          const y=h*.2+i*h*.027, phase=i*.45+time*1.6;
+          const x1=cx+Math.sin(phase)*w*.19, x2=cx-Math.sin(phase)*w*.19;
+          ctx.strokeStyle="#31a7b5";ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+          glowCircle(ctx,x1,y,5,"#6fe3e0","rgba(60,170,190,0)");glowCircle(ctx,x2,y,5,"#a58be8","rgba(130,110,220,0)");
+        }
+      } else {
+        for(let i=0;i<3;i++){
+          const a=time*.7+i*2.1, x=cx+Math.cos(a)*w*.2, y=cy+Math.sin(a)*h*.13;
+          ctx.strokeStyle="rgba(39,137,173,.55)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();
+          glowCircle(ctx,x,y,22,i===0?"#55c4c5":"#8d9fe8","rgba(70,120,190,0)");
+        }
+        glowCircle(ctx,cx,cy,38,"#e8fbff","#4b91bd");
+      }
+    }
+
+    function drawNature(ctx,w,h,scene,p,time){
+      const cx=w*.5, base=h*.68;
+      ctx.fillStyle="#294b54";ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(w*.22,h*.36);ctx.lineTo(w*.4,base);ctx.lineTo(w*.61,h*.25);ctx.lineTo(w*.86,base);ctx.lineTo(w,base);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#e9a15d";ctx.beginPath();ctx.moveTo(cx-22,h*.46);ctx.lineTo(cx,h*.24);ctx.lineTo(cx+22,h*.46);ctx.closePath();ctx.fill();
+      for(let i=0;i<18;i++){const x=(i*53+time*18)%w,y=h*.22+(i%7)*h*.035;glowCircle(ctx,x,y,3,"#ffd69b","rgba(255,120,60,0)");}
+      ctx.fillStyle="#315d66";ctx.fillRect(0,base,w,h-base);
+    }
+
+    function drawHistory(ctx,w,h,scene,p,time){
+      const base=h*.68;
+      ctx.fillStyle="#263b54";ctx.fillRect(0,base,w,h-base);
+      for(let i=0;i<5;i++){
+        const x=w*(.12+i*.16), bw=w*.105, bh=h*(.22+(i%3)*.06);
+        ctx.fillStyle=i%2?"#b48b61":"#d0ad7c";ctx.fillRect(x,base-bh,bw,bh);
+        ctx.fillStyle="#526b82";ctx.fillRect(x+bw*.18,base-bh*.8,bw*.64,bh*.8);
+        ctx.fillStyle="#d7bd91";ctx.beginPath();ctx.moveTo(x-5,base-bh);ctx.lineTo(x+bw/2,base-bh-20);ctx.lineTo(x+bw+5,base-bh);ctx.fill();
+      }
+      ctx.fillStyle="rgba(255,214,151,.65)";ctx.beginPath();ctx.arc(w*.78,h*.2,25,0,Math.PI*2);ctx.fill();
+    }
+
+    function drawMap(ctx,w,h,scene,p,time){
+      const cx=w*.5,cy=h*.45;
+      ctx.strokeStyle="rgba(39,130,153,.35)";ctx.lineWidth=1;
+      for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(w*.12,h*(.2+i*.08));ctx.bezierCurveTo(w*.3,h*(.1+i*.1),w*.7,h*(.65-i*.04),w*.88,h*(.25+i*.08));ctx.stroke();}
+      const pts=[[.25,.35],[.43,.52],[.62,.31],[.74,.58],[.49,.72]];
+      pts.forEach((pt,i)=>{const x=w*pt[0],y=h*pt[1];glowCircle(ctx,x,y,8+i%2*3,"#f09d55","rgba(230,130,60,0)");ctx.strokeStyle="#eaa36b";ctx.beginPath();ctx.arc(x,y,14+Math.sin(time*2+i)*3,0,Math.PI*2);ctx.stroke();});
+      ctx.strokeStyle="#168e98";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.25,h*.35);pts.slice(1).forEach(pt=>ctx.lineTo(w*pt[0],h*pt[1]));ctx.stroke();
+    }
+
+    function drawConcept(ctx,w,h,scene,p,time,seed){
+      const cx=w*.5,cy=h*.45,labels=[scene.on_screen_text||"CORE IDEA","CAUSE","PROCESS","RESULT"];
+      const nodes=[[cx,cy],[w*.2,h*.28],[w*.8,h*.28],[w*.2,h*.66],[w*.8,h*.66]];
+      ctx.strokeStyle="rgba(60,151,174,.65)";ctx.lineWidth=3;
+      for(let i=1;i<nodes.length;i++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(nodes[i][0],nodes[i][1]);ctx.stroke();}
+      nodes.forEach((node,i)=>{
+        const r=i===0?39:27;
+        glowCircle(ctx,node[0],node[1],r,i===0?"#37b8b0":"#7da8d5","rgba(65,120,170,0)");
+        ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";
+        ctx.fillText(i===0?String(labels[0]).slice(0,18):labels[(i-1)%labels.length].slice(0,10),node[0],node[1]+4);
+      });
       ctx.textAlign="left";
-      // Entrance glow.
-      if(p<.18){ctx.fillStyle="rgba(255,255,255,"+((.18-p)*.65)+")";ctx.fillRect(0,0,w,h);}
-      void pulse;
     }
-    function makeScenes(brief) {
-      const topic=brief.topic.trim();
-      const niche=brief.niche.trim();
-      return [
-        {kicker:"YOUR "+niche.toUpperCase()+" STORY",title:topic,body:"Aaj hum "+topic+" ko simple aur interesting tareeke se samjhenge."},
-        {kicker:"SCENE 02 · INTRODUCTION",title:"Sabse pehle samjhein",body:topic+" kya hai, aur "+niche+" mein iska kya connection hai?"},
-        {kicker:"SCENE 03 · MAIN IDEA",title:"Main concept",body:topic+" ke sabse important point ko step by step samjhein."},
-        {kicker:"SCENE 04 · WHY IT MATTERS",title:"Ye zaroori kyun hai?",body:"Real life mein "+topic+" ka use aur iska impact dekhein."},
-        {kicker:"SCENE 05 · QUICK RECAP",title:"3 baatein yaad rakhein",body:topic+" ka core idea, iska importance aur ek useful takeaway."},
-        {kicker:"SCENE 06 · ENDING",title:"Aapki kya rai hai?",body:niche+" ki aisi hi stories ke liye apna opinion share karein aur follow karein."}
-      ];
+
+    function drawMotionGraphics(ctx,w,h,scene,p,time,seed){
+      const dark=false; background(ctx,w,h,seed,time,dark);
+      const title=(scene.on_screen_text||scene.visual_description||"KEY IDEA").trim().slice(0,38);
+      const words=title.split(/\s+/).slice(0,4);
+      const boxY=h*.31;
+      ctx.fillStyle="#fff";ctx.strokeStyle="#b9d9e5";ctx.lineWidth=2;
+      words.forEach((word,i)=>{
+        const x=w*(.08+i*.22), y=boxY+Math.sin(time*1.5+i)*10;
+        ctx.shadowBlur=12;ctx.shadowColor="rgba(35,135,160,.15)";
+        ctx.beginPath();ctx.roundRect(x,y,w*.18,70,12);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+        ctx.fillStyle="#176b83";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(word.slice(0,12),x+w*.09,y+40);ctx.fillStyle="#fff";
+        if(i<words.length-1){ctx.strokeStyle="#168e98";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+w*.18+3,y+35);ctx.lineTo(x+w*.22-5,y+35);ctx.stroke();ctx.strokeStyle="#b9d9e5";}
+      });
+      const pct=.25+.65*p;
+      ctx.fillStyle="#dce8ef";ctx.fillRect(w*.12,h*.58,w*.76,12);
+      ctx.fillStyle="#18a49e";ctx.fillRect(w*.12,h*.58,w*.76*pct,12);
+      ctx.fillStyle="#426075";ctx.font="16px Arial";ctx.textAlign="center";
+      ctx.fillText("STEP-BY-STEP EXPLAINER",w*.5,h*.68);
+      ctx.textAlign="left";
     }
-    async function renderSilentVideo() {
-      throw new Error("Video rendering Phase 3 mein enable hoga. Abhi AI script aur scene plan preview available hai.");
+
+    function drawScene(ctx,w,h,brief,scene,index,total,p,time,selectedMode){
+      const seed=brief.topic+":"+index;
+      const kind=topicKind(brief,scene);
+      const dark=selectedMode==="3d";
+      background(ctx,w,h,seed,time,dark);
+      if(selectedMode==="motion") drawMotionGraphics(ctx,w,h,scene,p,time,seed);
+      else {
+        if(kind==="blackhole") drawBlackHole(ctx,w,h,scene,p,time,seed);
+        else if(kind==="space") drawSpace(ctx,w,h,scene,p,time,seed);
+        else if(kind==="science") drawScience(ctx,w,h,scene,p,time);
+        else if(kind==="nature") drawNature(ctx,w,h,scene,p,time);
+        else if(kind==="history") drawHistory(ctx,w,h,scene,p,time);
+        else if(kind==="map") drawMap(ctx,w,h,scene,p,time);
+        else drawConcept(ctx,w,h,scene,p,time,seed);
+      }
+      const title=(scene.on_screen_text||scene.visual_description||brief.topic).trim();
+      const shortTitle=title.length>62?title.slice(0,59)+"…":title;
+      ctx.fillStyle=dark?"rgba(4,13,27,.74)":"rgba(255,255,255,.88)";
+      ctx.beginPath();ctx.roundRect(w*.06,h*.075,w*.88,h*.12,14);ctx.fill();
+      ctx.fillStyle=dark?"#e9fbff":"#18364d";ctx.font="bold 22px Arial, sans-serif";ctx.textAlign="center";
+      ctx.fillText(shortTitle,w*.5,h*.145);
+      ctx.fillStyle=dark?"rgba(230,245,255,.78)":"#4e6c7e";ctx.font="14px Arial";ctx.fillText("SCENE "+(index+1)+" / "+total,w*.5,h*.225);
+      ctx.fillStyle=dark?"rgba(255,255,255,.78)":"#34566b";ctx.font="bold 14px Arial";ctx.fillText(brief.niche.toUpperCase().slice(0,34),w*.5,h*.91);
+      ctx.fillStyle=dark?"rgba(220,240,255,.6)":"#647d8c";ctx.font="11px Arial";ctx.fillText("SILENT VISUALS · ADD YOUR OWN PRESENTER",w*.5,h*.95);
+      ctx.textAlign="left";
+      if(p<.12){ctx.fillStyle="rgba(255,255,255,"+((.12-p)*1.5)+")";ctx.fillRect(0,0,w,h);}
+    }
+
+    function chooseMimeType(){
+      if(!window.MediaRecorder) throw new Error("Is browser mein video recording supported nahi hai. Android Chrome update karke try karein.");
+      const types=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+      return types.find(type=>MediaRecorder.isTypeSupported(type))||"";
+    }
+
+    async function renderVideo(){
+      if(!plan) throw new Error("Pehle AI script + scene plan banayein.");
+      if(!HTMLCanvasElement.prototype.captureStream) throw new Error("Is browser mein canvas video export supported nahi hai. Latest Android Chrome try karein.");
       const brief=getBrief();
-      if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("Is browser mein video recording supported nahi hai. Android Chrome ka latest version try karein.");
-      if(!MediaRecorder.isTypeSupported("video/webm") && !MediaRecorder.isTypeSupported("video/mp4")) throw new Error("Browser MP4/WebM recording support nahi deta.");
-      renderCancelled=false; generate.disabled=true; cancel.disabled=false;
-      download.hidden=true; preview.hidden=true; progressBar.style.width="0%";
-      renderStatus.textContent="Canvas prepare ho raha hai… phone par screen on rakhein.";
-      const canvas=document.createElement("canvas"); canvas.width=540; canvas.height=960;
+      const mime=chooseMimeType();
+      const scenes=plan.scenes;
+      if(!scenes.length) throw new Error("Scene plan khaali hai. Dobara plan banayein.");
+      cancelled=false;rendering=true;generate.disabled=true;prepare.disabled=true;cancel.disabled=false;
+      download.hidden=true;preview.hidden=true;progressBar.style.width="0%";
+      renderStatus.textContent="Phone par silent animation render ho rahi hai. Page khula rakhein…";
+      const canvas=document.createElement("canvas");canvas.width=480;canvas.height=854;
       const ctx=canvas.getContext("2d",{alpha:false});
       if(!ctx) throw new Error("Canvas start nahi ho paya.");
-      const scenes=makeScenes(brief);
-      const sceneDuration=brief.duration/scenes.length;
-      const stream=canvas.captureStream(24);
-      const mime=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
-      const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:3500000}:undefined);
+      const fps=20;
+      const stream=canvas.captureStream(fps);activeStream=stream;
+      const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1800000}: {videoBitsPerSecond:1800000});
       const chunks=[];
-      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-      const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Browser recording failed. Please retry."));});
+      recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
+      const stopped=new Promise((resolve,reject)=>{
+        recorder.onstop=resolve;
+        recorder.onerror=()=>reject(new Error("Browser recording fail hui. Phone mein storage aur Chrome update check karein."));
+      });
+      const total=Number(plan.duration)||brief.duration;
+      const sceneDurations=scenes.map(scene=>Math.max(1,Number(scene.duration_seconds)||total/scenes.length));
+      const sum=sceneDurations.reduce((a,b)=>a+b,0);
+      const normalized=scenes.map((scene,i)=>({...scene,_start:sceneDurations.slice(0,i).reduce((a,b)=>a+b,0)*total/sum,_duration:sceneDurations[i]*total/sum}));
       const started=performance.now();
-      const paint=()=>{
-        const elapsed=Math.min((performance.now()-started)/1000,brief.duration);
-        const index=Math.min(scenes.length-1,Math.floor(elapsed/sceneDuration));
-        const local=(elapsed-index*sceneDuration)/sceneDuration;
-        drawScene(ctx,canvas.width,canvas.height,brief,scenes[index],index,scenes.length,local);
-        progressBar.style.width=(elapsed/brief.duration*100).toFixed(1)+"%";
-        renderStatus.textContent="Silent video render ho rahi hai… "+Math.floor(elapsed/brief.duration*100)+"%";
-        return elapsed;
-      };
-      try {
-        paint(); recorder.start(500);
+      let lastPaint=0;
+      try{
+        drawScene(ctx,canvas.width,canvas.height,brief,normalized[0],0,normalized.length,0,0,mode);
+        recorder.start(700);
         await new Promise((resolve,reject)=>{
-          const tick=()=>{
-            if(renderCancelled){if(recorder.state!=="inactive")recorder.stop();reject(new Error("Video render cancel kar di gayi."));return;}
-            const elapsed=paint();
-            if(elapsed>=brief.duration){if(recorder.state!=="inactive")recorder.stop();resolve();return;}
+          const tick=now=>{
+            if(cancelled){if(recorder.state!=="inactive")recorder.stop();reject(new Error("Render cancel kar diya gaya."));return;}
+            if(now-lastPaint>=1000/fps){
+              lastPaint=now;
+              const elapsed=Math.min(total,(performance.now()-started)/1000);
+              let index=normalized.findIndex((scene,i)=>elapsed>=scene._start&&elapsed<scene._start+scene._duration);
+              if(index<0)index=normalized.length-1;
+              const scene=normalized[index];
+              const local=clamp((elapsed-scene._start)/scene._duration,0,1);
+              drawScene(ctx,canvas.width,canvas.height,brief,scene,index,normalized.length,local,elapsed,mode);
+              progressBar.style.width=(elapsed/total*100).toFixed(1)+"%";
+              renderStatus.textContent="Rendering scene "+(index+1)+"/"+normalized.length+" · "+Math.floor(elapsed/total*100)+"% · screen on rakhein.";
+              if(elapsed>=total){if(recorder.state!=="inactive")recorder.stop();resolve();return;}
+            }
             requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
         });
         await stopped;
         const blob=new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"});
-        if(!blob.size) throw new Error("Video file empty bani. Dobara try karein.");
-        if(outputUrl) URL.revokeObjectURL(outputUrl);
+        if(!blob.size)throw new Error("Video file empty bani. Dobara try karein.");
+        if(outputUrl)URL.revokeObjectURL(outputUrl);
         outputUrl=URL.createObjectURL(blob);
-        const ext=blob.type.includes("mp4")?"mp4":"webm";
-        preview.src=outputUrl; preview.hidden=false;
-        download.href=outputUrl; download.download="trendradar-silent-video."+ext;
-        download.textContent="⬇ Download silent "+ext.toUpperCase(); download.hidden=false;
-        renderStatus.textContent="Video ready! "+brief.duration+" sec · "+ext.toUpperCase()+" · bina voice ke. Preview karke download karein.";
+        const isMp4=blob.type.toLowerCase().includes("mp4");
+        const extension=isMp4?"mp4":"webm";
+        preview.src=outputUrl;preview.hidden=false;
+        download.href=outputUrl;download.download="trendradar-animation-"+brief.duration+"s."+extension;
+        download.textContent="⬇ Download silent "+extension.toUpperCase();
+        download.hidden=false;
         progressBar.style.width="100%";
-      } finally {
-        stream.getTracks().forEach(track=>track.stop());
-        generate.disabled=selectedMode!=="presenter"; cancel.disabled=true;
+        renderStatus.textContent="Video ready · "+brief.duration+" sec · "+extension.toUpperCase()+" · silent visuals. Preview karke download karein.";
+      }finally{
+        if(activeStream)activeStream.getTracks().forEach(track=>track.stop());
+        activeStream=null;rendering=false;generate.disabled=!plan;prepare.disabled=false;cancel.disabled=true;
       }
     }
+
     generate.addEventListener("click",async()=>{
-      try{await renderSilentVideo();}
-      catch(e){renderStatus.textContent=e.message||"Video create nahi ho payi.";generate.disabled=selectedMode!=="presenter";cancel.disabled=true;}
+      try{await renderVideo();}
+      catch(error){renderStatus.textContent=error.message||"Video create nahi ho payi.";generate.disabled=!plan;prepare.disabled=false;cancel.disabled=true;}
     });
-    cancel.addEventListener("click",()=>{renderCancelled=true;cancel.disabled=true;renderStatus.textContent="Render cancel ho raha hai…";});
+    cancel.addEventListener("click",()=>{
+      cancelled=true;cancel.disabled=true;renderStatus.textContent="Render cancel ho raha hai…";
+      if(activeStream)activeStream.getTracks().forEach(track=>track.stop());
+    });
+    window.addEventListener("beforeunload",()=>{if(outputUrl)URL.revokeObjectURL(outputUrl);});
   })();
 
 </script>
