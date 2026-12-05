@@ -171,17 +171,17 @@
       ellipse(c,w*.66,h*.43,105,105,gradient(c,w*.55,h*.33,190,190,"#6db5d1","#244b80"),"#d6ecf2",4);
       c.save();c.translate(w*.66,h*.43);c.rotate(-.25);c.beginPath();c.ellipse(0,0,150,38,0,0,Math.PI*2);c.strokeStyle="#e9c98d";c.lineWidth=8;c.stroke();c.restore();
       for(let i=0;i<4;i++){ellipse(c,w*(.15+i*.17),h*(.22+(i%2)*.07),4,4,"#fff4c8",null);}
-      drawPerson(c,w*.27,h*.83,.83,time,"scientist","explain",false);
+      drawPerson(c,w*.27,h*.83,1.02,time,"scientist","explain",false);
       text(c,"SPACE RESEARCH",w*.67,h*.72,17,"#f8f2dd");
     }else if(kind==="history"){
-      drawPerson(c,w*.28,h*.83,.86,time,"explorer","explain",false);
+      drawPerson(c,w*.28,h*.83,1.02,time,"explorer","explain",false);
       // stone arch and banners
       rounded(c,w*.49,h*.27,w*.37,h*.4,12,"#bd966b","#765a43",5);
       rounded(c,w*.58,h*.39,w*.19,h*.28,65,"#614c43","#765a43",4);
       line(c,w*.51,h*.27,w*.68,h*.13,"#8c5c45",8);
       text(c,"HISTORICAL ERA",w*.69,h*.74,16,"#604733");
     }else if(kind==="nature"){
-      drawPerson(c,w*.25,h*.83,.82,time,"explorer","walk",false);
+      drawPerson(c,w*.25,h*.83,.98,time,"explorer","walk",false);
       // foreground plant / animal silhouette
       line(c,w*.69,h*.68,w*.69,h*.38,"#4f7957",7);
       for(let i=0;i<5;i++){c.save();c.translate(w*.69,h*(.43+i*.035));c.rotate((i-2)*.4);ellipse(c,0,0,24,10,"#4b9a67","#356e52",2);c.restore();}
@@ -189,18 +189,18 @@
       ellipse(c,w*.86,h*.59,17,17,"#d7a36e","#4b5360",3);
       text(c,"FIELD EXPLORATION",w*.69,h*.76,15,"#315b4b");
     }else if(kind==="city"){
-      drawPerson(c,w*.24,h*.83,.82,time,"explorer","explain",false);
+      drawPerson(c,w*.24,h*.83,.98,time,"explorer","explain",false);
       for(let i=0;i<4;i++){const x=w*(.48+i*.11);rounded(c,x,h*(.38+(i%2)*.09),w*.09,h*.29,4,["#8daebd","#c5a47d","#7e9aa9"][i%3],"#526e7e",2);for(let j=0;j<3;j++)rounded(c,x+7,h*.43+j*26,9,13,"#f4e5b7",null);}
       text(c,"CITY OVERVIEW",w*.69,h*.76,15,"#294b61");
     }else if(kind==="factory"){
-      drawPerson(c,w*.23,h*.83,.82,time,"worker","work",false);
+      drawPerson(c,w*.23,h*.83,1.02,time,"worker","work",false);
       drawMachine(c,w*.48,h*.51,w*.43,h*.24,time,"conveyor");
       if(/chip|processor|semiconductor|wafer|चिप|प्रोसेसर/.test(topic))drawChip(c,w*.68,h*.43,time);
       else if(/screen|display|oled|स्क्रीन|डिस्प्ले/.test(topic))rounded(c,w*.59,h*.3,w*.18,h*.29,12,"#7ccbd3","#29445a",5);
       else if(/phone|mobile|smartphone|फोन|मोबाइल/.test(topic))drawPhone(c,w*.7,h*.38,.75,time,/assembly|assemble|असेंबली/.test(topic));
       text(c,"PRODUCTION FLOOR",w*.68,h*.76,15,"#294b61");
     }else{
-      drawPerson(c,w*.24,h*.83,.84,time,"scientist","explain",false);
+      drawPerson(c,w*.24,h*.83,1.02,time,"scientist","explain",false);
       // lab bench, glassware and animated experiment
       rounded(c,w*.43,h*.58,w*.49,h*.12,8,"#a77b5d","#4e5960",4);
       rounded(c,w*.57,h*.29,w*.12,h*.25,12,"rgba(255,255,255,.65)","#47778b",3);
