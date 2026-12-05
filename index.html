@@ -273,6 +273,10 @@
     .art-3d i{width:78px;height:34px;left:calc(50% - 39px);top:26px;border:5px solid #68d9e5;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 16px #51b5dc}
     .art-3d b{width:26px;height:26px;left:calc(50% - 13px);top:30px;border-radius:50%;background:#050912;box-shadow:0 0 15px #fff}
     .art-motion{background:linear-gradient(135deg,#edf8ff,#d9f2ed)}
+    .art-cartoon{background:linear-gradient(135deg,#d9eff1,#f6dfba)}
+    .art-cartoon i{left:calc(50% - 33px);top:12px;width:30px;height:30px;border:3px solid #344b60;border-radius:50%;background:#e9b18b;box-shadow:0 28px 0 -5px #268d9b,0 50px 0 -7px #344b60}
+    .art-cartoon b{left:calc(50% + 5px);top:18px;width:25px;height:25px;border:3px solid #344b60;border-radius:50%;background:#e5aa80;box-shadow:0 27px 0 -5px #e2a44f,0 49px 0 -7px #344b60}
+    .art-cartoon em{left:calc(50% - 48px);top:49px;width:96px;height:3px;background:#fff;transform:rotate(-8deg)}
     .art-motion i{left:12%;top:25px;width:25%;height:32px;border:2px solid #168e98;border-radius:7px;background:#fff}
     .art-motion b{left:39%;top:25px;width:25%;height:32px;border:2px solid #477ac1;border-radius:7px;background:#fff}
     .art-motion em{left:67%;top:25px;width:25%;height:32px;border:2px solid #168e98;border-radius:7px;background:#fff}
@@ -502,7 +506,12 @@
       <p class="studio-intro">Topic ke hisaab se animated visuals banao. Presenter tum khud rahoge; apni recording aur voice baad mein editor mein add karna.</p>
       <div class="studio-note"><strong>Silent educational animation</strong><small>No AI presenter, no avatar, no voice or music. Video mein sirf topic-specific visuals aur short labels honge.</small></div>
       <div class="studio-mode-picker" role="group" aria-label="Choose animation style">
-        <button class="studio-mode" type="button" data-animation-mode="3d" aria-pressed="true">
+        <button class="studio-mode" type="button" data-animation-mode="cartoon" aria-pressed="true">
+          <span class="studio-mode-art art-cartoon" aria-hidden="true"><i></i><b></b><em></em></span>
+          <strong>🎭 Professional 2D Cartoon</strong>
+          <small>Expressive human characters, illustrated locations, machines, props and story-based scene actions.</small>
+        </button>
+        <button class="studio-mode" type="button" data-animation-mode="3d" aria-pressed="false">
           <span class="studio-mode-art art-3d" aria-hidden="true"><i></i><b></b></span>
           <strong>🌌 3D Animated Story</strong>
           <small>Depth-style scenes, moving camera, orbit, particles, planets, space and object animation.</small>
@@ -2299,7 +2308,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
     const scenePreview = $id("animationScenePreview");
     if (!prepare || !generate || !cancel || !status || !renderStatus || !scenePreview) return;
 
-    let mode = "3d";
+    let mode = "cartoon";
     let plan = null;
     let cancelled = false;
     let activeStream = null;
@@ -2309,12 +2318,12 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
     document.querySelectorAll("[data-animation-mode]").forEach(button => {
       button.addEventListener("click", () => {
         if (rendering) return;
-        mode = button.dataset.animationMode === "motion" ? "motion" : "3d";
+        mode = ["cartoon","motion","3d"].includes(button.dataset.animationMode) ? button.dataset.animationMode : "cartoon";
         document.querySelectorAll("[data-animation-mode]").forEach(item => {
           item.setAttribute("aria-pressed", String(item === button));
         });
-        renderStatus.textContent = mode === "3d"
-          ? "3D Animated Story selected · topic-specific depth, camera movement and animated objects."
+        renderStatus.textContent = mode === "cartoon" ? "Professional 2D Cartoon selected · human characters, illustrated scenes and story actions."
+          : mode === "3d" ? "3D Animated Story selected · topic-specific depth, camera movement and animated objects."
           : "Motion Graphics selected · diagrams, labels, arrows and animated explainers.";
       });
     });
@@ -2377,7 +2386,7 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
         showPlan(data);
         generate.disabled = false;
         status.textContent = "Scene plan ready · " + data.scene_count + " scenes · " + data.duration + " seconds. Ab render kar sakte hain.";
-        renderStatus.textContent = "Ready · " + (mode === "3d" ? "3D Animated Story" : "Motion Graphics") + " · " + data.duration + " sec silent output.";
+        renderStatus.textContent = "Ready · " + (mode === "cartoon" ? "Professional 2D Cartoon" : mode === "3d" ? "3D Animated Story" : "Motion Graphics") + " · " + data.duration + " sec silent output.";
       } catch (error) {
         status.textContent = "AI scene plan nahi ban paya: " + (error.message || "Unknown error");
       } finally {
@@ -2669,7 +2678,8 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
       const kind=topicKind(brief,scene);
       const dark=selectedMode==="3d";
       background(ctx,w,h,seed,time,dark);
-      if(selectedMode==="motion") drawMotionGraphics(ctx,w,h,scene,p,time,seed);
+      if(selectedMode==="cartoon" && window.TrendRadarCartoonEngine) window.TrendRadarCartoonEngine.draw(ctx,w,h,brief,scene,index,total,p,time);
+      else if(selectedMode==="motion") drawMotionGraphics(ctx,w,h,scene,p,time,seed);
       else if(has((brief.topic||"").toLowerCase(),["phone","smartphone","mobile","cellphone","मोबाइल","फोन","स्मार्टफोन"])) drawPhoneFactory(ctx,w,h,scene,index,total,p,time);
       else {
         if(kind==="blackhole") drawBlackHole(ctx,w,h,scene,p,time,seed);
@@ -2783,5 +2793,6 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
   })();
 
 </script>
+<script src="./animation_engine.js"></script>
 </body>
 </html>
