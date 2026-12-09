@@ -449,7 +449,7 @@
       <p class="notice">Direction estimates need at least two snapshots. First use may show “Collecting signals”. History stays in memory and resets when Render restarts. This is not a guarantee of virality or trend lifetime.</p>
     </section>
 
-    <section class="panel" id="breakingNews" hidden>
+    <section class="panel workspace-page" id="breakingNews">
       <div class="studio-head">
         <div><h2>🇮🇳 Breaking News Radar</h2><p>Hindi news headlines ek jagah — Aaj Tak, BBC Hindi, NDTV India, Amar Ujala aur Dainik Bhaskar se.</p></div>
         <span class="tag">HINDI NEWS</span>
@@ -464,7 +464,7 @@
     </section>
 
 
-    <section class="panel" id="evergreenFacts" hidden>
+    <section class="panel workspace-page" id="evergreenFacts">
       <div class="studio-head">
         <div><h2>💡 Evergreen Facts Radar</h2><p>Science, space, history, technology aur nature ke source-linked topic ideas. Discovery results automatically verified facts nahi hain.</p></div>
         <span class="tag">FACT DISCOVERY</span>
@@ -2389,7 +2389,7 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
   // Sidebar is the primary navigation; keep the dashboard uncluttered.
   const sidebar = $("sidebar");
   const sidebarToggle = $("sidebarToggle");
-  const workspacePages = ["trendingNowPage", "creatorCategories", "opportunityFinder", "trendPredictions"];
+  const workspacePages = ["trendingNowPage", "creatorCategories", "opportunityFinder", "trendPredictions", "breakingNews", "evergreenFacts"];
   const showWorkspacePage = targetId => {
     workspacePages.forEach(id => {
       const page = $(id);
@@ -2417,6 +2417,8 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       if (workspacePages.includes(targetId)) {
         showWorkspacePage(targetId);
         if (targetId === "trendingNowPage" && !currentTrends.length) loadTrends();
+        if (targetId === "breakingNews" && !newsLoaded) loadHindiNews();
+        if (targetId === "evergreenFacts" && !factsLoaded) loadEvergreenFacts();
       } else {
         workspacePages.forEach(id => $(id)?.classList.remove("active"));
         if (targetId === "pageTop") window.scrollTo({top:0, behavior:"smooth"});
