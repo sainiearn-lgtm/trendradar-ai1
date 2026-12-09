@@ -1446,7 +1446,11 @@ def classify_news_article(published_at: str | None, now: datetime | None = None)
     if not published:
         return "date_unknown"
     current = now or datetime.now(timezone.utc)
-    age_hours = max(0.0, (current - published).total_seconds() / 3600)
+    # A future publication timestamp is invalid for freshness classification.
+    # Do not clamp its age to zero, which would incorrectly label it breaking.
+    if published > current:
+        return "date_unknown"
+    age_hours = (current - published).total_seconds() / 3600
     if age_hours <= 12:
         return "breaking"
     if age_hours <= 72:
