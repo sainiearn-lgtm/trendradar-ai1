@@ -18,6 +18,11 @@ class NewsIntelligenceTests(unittest.TestCase):
         self.assertEqual(main.classify_news_article((now - timedelta(days=10)).isoformat(), now), "old")
         self.assertEqual(main.classify_news_article(None, now), "date_unknown")
 
+    def test_future_news_date_is_not_classified_as_breaking(self):
+        now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+        future = (now + timedelta(hours=2)).isoformat()
+        self.assertEqual(main.classify_news_article(future, now), "date_unknown")
+
     def test_news_near_duplicate_matching_is_conservative(self):
         self.assertTrue(main.news_titles_are_near_duplicates(
             "India launches new satellite for climate monitoring",
