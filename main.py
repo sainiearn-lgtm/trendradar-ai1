@@ -32,7 +32,7 @@ load_dotenv()
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("trendradar")
 
-APP_VERSION = "1.10.0"
+APP_VERSION = "1.11.0"
 
 # Read both keys. Empty keys are ignored; never log key values.
 GEMINI_API_KEYS = [
@@ -82,6 +82,7 @@ app.add_middleware(
 _cache: dict[str, tuple[float, Any]] = {}
 _cache_updated_at: dict[str, str] = {}
 _trend_source_status: dict[str, dict[str, str]] = {}
+_news_source_status: dict[str, dict[str, str]] = {}
 _rate: dict[str, list[float]] = {}
 _rate_lock = asyncio.Lock()
 _pixabay_search_cache: dict[str, tuple[float, list[dict]]] = {}
@@ -1437,6 +1438,158 @@ async def unexpected_error_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "An unexpected server error occurred."})
 
 
+
+
+def classify_news_article(published_at: str | None, now: datetime | None = None) -> str:
+    """Classify freshness only; do not label an article viral without measured evidence."""
+    published = parse_date(published_at)
+    if not published:
+        return "date_unknown"
+    current = now or datetime.now(timezone.utc)
+    age_hours = max(0.0, (current - published).total_seconds() / 3600)
+    if age_hours <= 12:
+        return "breaking"
+    if age_hours <= 72:
+        return "developing"
+    if age_hours > 24 * 7:
+        return "old"
+    return "recent"
+
+
+
+
+def news_titles_are_near_duplicates(left: str, right: str) -> bool:
+    """Conservative title similarity check to collapse near-identical RSS headlines."""
+    def tokens(value: str) -> set[str]:
+        return {
+            token for token in re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).split()
+            if len(token) > 2
+        }
+    a, b = tokens(left), tokens(right)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if min(len(a), len(b)) < 5:
+        return False
+    overlap = len(a & b) / len(a | b)
+    return overlap >= 0.85
+
+
+def enrich_news_article(article: dict, now: datetime | None = None) -> dict:
+    row = dict(article)
+    row["news_stage"] = classify_news_article(row.get("published_at"), now)
+    row["verification_status"] = "single_source"
+    row["source_count"] = 1
+    row["viral_status"] = "not_measured"
+    return row
+
+
+FACT_CATEGORY_QUERIES = {
+    "space": 'site:nasa.gov OR site:isro.gov.in space astronomy universe discovery',
+    "human_body": 'human body biology medical research study',
+    "history": 'history archaeology ancient civilization discovery',
+    "technology": 'site:science.org OR site:nature.com technology invention research',
+    "nature": 'wildlife animal nature scientific discovery',
+    "science": 'physics chemistry scientific research discovery',
+}
+
+
+@app.get("/api/facts")
+async def evergreen_facts(category: str = "all", limit: int = 20):
+    """Discover evergreen fact topics from public indexed sources; discovery is not fact verification."""
+    import xml.etree.ElementTree as ET
+
+    category = (category or "all").strip().lower()
+    limit = max(5, min(int(limit), 40))
+    if category != "all" and category not in FACT_CATEGORY_QUERIES:
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "Unsupported facts category.", "allowed": ["all", *FACT_CATEGORY_QUERIES.keys()]},
+        )
+
+    cache_key = f"evergreen-facts:{category}:{limit}"
+    cached_payload = cached(cache_key)
+    if cached_payload is not None:
+        payload = dict(cached_payload)
+        payload["cached"] = True
+        return payload
+
+    selected = FACT_CATEGORY_QUERIES if category == "all" else {category: FACT_CATEGORY_QUERIES[category]}
+
+    async def fetch_category(client: httpx.AsyncClient, key: str, query: str):
+        params = {"q": f"{query} when:365d", "hl": "en-IN", "gl": "IN", "ceid": "IN:en"}
+        try:
+            response = await client.get(
+                "https://news.google.com/rss/search",
+                params=params,
+                headers={"User-Agent": "Mozilla/5.0 TrendRadarAI/1.0"},
+                timeout=REQUEST_TIMEOUT,
+            )
+            response.raise_for_status()
+            root = ET.fromstring(response.text)
+            rows = []
+            for item in root.findall(".//item")[:15]:
+                title = clean_text(item.findtext("title"), 220)
+                link = clean_text(item.findtext("link"), 1200)
+                summary = clean_text(item.findtext("description"), 500)
+                published = parse_date(item.findtext("pubDate"))
+                if not title or not safe_http_url(link):
+                    continue
+                rows.append({
+                    "id": hashlib.sha256((key + "|" + title.lower()).encode("utf-8")).hexdigest()[:16],
+                    "title": title,
+                    "summary": summary,
+                    "category": key,
+                    "source": "Google News indexed discovery",
+                    "source_url": link,
+                    "published_at": published.isoformat() if published else None,
+                    "verification_status": "unverified",
+                    "verification_note": "Discovery result only. Open and check the original publisher or research source before presenting this claim as fact.",
+                    "content_type": "evergreen_topic_candidate",
+                })
+            return key, rows, None
+        except Exception as exc:
+            logger.warning("Evergreen facts source failed for %s: %s", key, exc)
+            return key, [], "unavailable"
+
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        results = await asyncio.gather(
+            *(fetch_category(client, key, query) for key, query in selected.items())
+        )
+
+    articles = []
+    source_status = {}
+    seen = set()
+    for key, rows, status in results:
+        source_status[key] = status or ("ok" if rows else "no_data")
+        for row in rows:
+            normalized = re.sub(r"[^a-z0-9]+", " ", row["title"].lower()).strip()
+            if normalized and normalized not in seen:
+                seen.add(normalized)
+                articles.append(row)
+
+    articles.sort(
+        key=lambda row: parse_date(row.get("published_at")) or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
+    articles = articles[:limit]
+    if not articles and all(value == "unavailable" for value in source_status.values()):
+        raise HTTPException(status_code=503, detail={"message": "Facts discovery sources are temporarily unavailable.", "sources": source_status})
+
+    payload = {
+        "count": len(articles),
+        "category": category,
+        "articles": articles,
+        "sources": source_status,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "cached": False,
+        "notice": "These are topic-discovery results, not automatically verified facts. Check the original source before publishing.",
+    }
+    put_cache(cache_key, payload)
+    return payload
+
+
 @app.get("/api/news")
 async def hindi_news(limit: int = 40):
     import xml.etree.ElementTree as ET
@@ -1449,7 +1602,10 @@ async def hindi_news(limit: int = 40):
         return {
             "count": len(cached_rows),
             "articles": cached_rows,
-            "cached": True
+            "sources": _news_source_status.get(cache_key, {}),
+            "updated_at": _cache_updated_at.get(cache_key),
+            "cached": True,
+            "notice": "Public RSS headlines. Verify important news with the original publisher."
         }
 
     feeds = [
@@ -1513,14 +1669,22 @@ async def hindi_news(limit: int = 40):
         statuses[name] = "ok" if rows else "unavailable"
 
         for row in rows:
-            key = re.sub(
-                r"[^a-z0-9]+", " ",
-                row["title"].lower()
-            ).strip()
+            duplicate = next(
+                (existing for existing in articles
+                 if news_titles_are_near_duplicates(existing.get("title", ""), row.get("title", ""))),
+                None,
+            )
+            if duplicate is not None:
+                sources = duplicate.setdefault("related_sources", [duplicate.get("source", "Unknown")])
+                if name not in sources:
+                    sources.append(name)
+                duplicate["source_count"] = len(sources)
+                duplicate["verification_status"] = "multiple_sources"
+                continue
 
-            if key and key not in seen:
-                seen.add(key)
-                articles.append(row)
+            enriched = enrich_news_article(row)
+            enriched["related_sources"] = [name]
+            articles.append(enriched)
 
     def sort_date(article):
         date = parse_date(article["published_at"])
@@ -1535,6 +1699,7 @@ async def hindi_news(limit: int = 40):
             detail="Hindi news feeds temporarily unavailable."
         )
 
+    _news_source_status[cache_key] = dict(statuses)
     put_cache(cache_key, articles)
 
     return {
