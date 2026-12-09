@@ -2417,6 +2417,8 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       if (workspacePages.includes(targetId)) {
         showWorkspacePage(targetId);
         if (targetId === "trendingNowPage" && !currentTrends.length) loadTrends();
+        if (targetId === "breakingNews" && !newsLoaded) loadHindiNews();
+        if (targetId === "evergreenFacts" && !factsLoaded) loadEvergreenFacts();
       } else {
         workspacePages.forEach(id => $(id)?.classList.remove("active"));
         if (targetId === "pageTop") window.scrollTo({top:0, behavior:"smooth"});
