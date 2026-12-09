@@ -9,6 +9,13 @@
 
 TrendRadar AI is a responsive creator-intelligence dashboard. It combines public trend feeds and an optional YouTube Data API signal, ranks source-backed topics with a transparent estimate, and generates video scripts through Google Gemini.
 
+## News and Evergreen Facts (v1.11)
+
+- `/api/news` keeps the existing RSS article fields and adds conservative freshness labels (`breaking`, `developing`, `recent`, `old`, or `date_unknown`). Viral status is explicitly `not_measured`; a recent headline is not automatically viral.
+- `/api/facts?category=all&limit=20` discovers topic candidates from public indexed sources for space, human body, history, technology, nature and science.
+- Facts discovery results are marked `unverified`. The endpoint does not claim that a Google News search result proves a scientific or historical claim. Open the linked source and verify before publishing.
+- The dashboard includes an Evergreen Facts section and lets a topic candidate be passed to the existing Script Studio with explicit verification instructions.
+
 ## What is included
 
 - FastAPI backend with `/`, `/api/health`, `/api/trends`, and `/api/script`.
@@ -37,7 +44,7 @@ You need Python 3.10+.
 
 ### 1. Open the project folder
 
-Open a terminal in `TrendRadar-AI/backend`.
+Open a terminal in the extracted project root (the folder containing `main.py` and `requirements.txt`).
 
 ### 2. Create a virtual environment
 
@@ -191,3 +198,12 @@ The frontend is designed to work with this project's FastAPI response fields (`t
 | `VOICE_CACHE_MAX_MB` | `30` | In-memory audio cache size |
 
 The Edge fallback uses the unofficial `edge-tts` package; check the provider's current terms before commercial use.
+
+
+## Run tests
+
+From the project root:
+
+```bash
+python -m unittest discover -s tests -v
+```

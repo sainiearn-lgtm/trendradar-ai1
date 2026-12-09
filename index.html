@@ -302,6 +302,24 @@
     .studio-scene-meta{font-size:11px;opacity:.72}
     .studio-script-preview{white-space:pre-wrap;line-height:1.55;padding:12px;border-radius:12px;background:rgba(80,120,160,.08);font-size:13px}
 
+  
+    .phase2-launch{margin:18px 0 26px;padding:clamp(16px,2.5vw,24px);border:1px solid rgba(105,150,190,.24);border-radius:22px;background:linear-gradient(135deg,rgba(12,35,58,.97),rgba(15,53,76,.94));color:#f4f9ff;box-shadow:0 16px 42px rgba(0,15,35,.18)}
+    .phase2-launch-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .phase2-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#72d9f5}
+    .phase2-launch-heading h2{font-size:clamp(19px,3vw,26px);margin:5px 0 0;color:#fff}
+    .phase2-india{font-size:11px;font-weight:700;border:1px solid rgba(120,210,245,.35);background:rgba(70,180,220,.12);padding:7px 10px;border-radius:999px;white-space:nowrap}
+    .phase2-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .phase2-launch-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;min-height:190px;padding:18px;border:1px solid rgba(148,195,225,.2);border-radius:16px;color:#edf8ff;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+    .phase2-launch-card:hover{transform:translateY(-2px);border-color:rgba(102,220,250,.65)}
+    .phase2-news-card{background:linear-gradient(145deg,rgba(20,86,119,.76),rgba(18,47,75,.96))}
+    .phase2-facts-card{background:linear-gradient(145deg,rgba(57,75,111,.78),rgba(29,43,76,.96))}
+    .phase2-launch-icon{font-size:25px}
+    .phase2-launch-label{font-size:9px;letter-spacing:.13em;font-weight:800;color:#8de6fa}
+    .phase2-launch-card strong{font-size:17px;line-height:1.25;color:#fff}
+    .phase2-launch-card>span:nth-last-child(2){font-size:12px;line-height:1.5;color:#c4d8e8}
+    .phase2-launch-cta{margin-top:auto;font-size:12px;font-weight:800;color:#8de6fa}
+    @media(max-width:620px){.phase2-launch-grid{grid-template-columns:1fr}.phase2-launch-card{min-height:160px}.phase2-launch-heading{align-items:flex-start}}
+
   </style>
 </head>
 <body>
@@ -322,6 +340,7 @@
     <button class="side-link" type="button" data-target="opportunityFinder"><span>🚀</span>Discover Your Next Content Opportunity</button>
     <button class="side-link" type="button" data-target="trendPredictions"><span>📈</span>Trend Direction Lab</button>
     <button class="side-link" type="button" data-target="breakingNews"><span>📰</span>Breaking News Radar</button>
+    <button class="side-link" type="button" data-target="evergreenFacts"><span>💡</span>Evergreen Facts</button>
     <button class="side-link" type="button" data-target="videoResearch"><span>▶</span>Viral Video Research</button>
     <button class="side-link" type="button" data-target="studio"><span>✦</span>AI Script Studio</button>
     <button class="side-link" type="button" data-target="visualTools"><span>🎬</span>Video Maker</button>
@@ -334,6 +353,23 @@
       <h1 class="hero-title">Ready to <span>Post.</span></h1>
       <div class="hero-byline">by <strong>TrendRadar AI</strong><span class="hero-spark">✦</span></div>
       <p class="lead hero-about">Spot rising trends, discover what your audience is talking about, and turn fresh ideas into publish-ready videos with AI-powered scripts, voiceovers and video creation — all in one place.</p>
+    </section>
+
+    <section class="phase2-launch" aria-label="Discover content opportunities">
+      <div class="phase2-launch-heading">
+        <div><span class="phase2-eyebrow">YOUR DAILY DISCOVERY</span><h2>Find your next Shorts idea</h2></div>
+        <span class="phase2-india">🇮🇳 India-first</span>
+      </div>
+      <div class="phase2-launch-grid">
+        <button class="phase2-launch-card phase2-news-card" id="launchNews" type="button">
+          <span class="phase2-launch-icon">📰</span><span class="phase2-launch-label">NEWS INTELLIGENCE</span>
+          <strong>Breaking & Developing News</strong><span>Fresh headlines, publisher links and freshness labels.</span><span class="phase2-launch-cta">Explore News <b>→</b></span>
+        </button>
+        <button class="phase2-launch-card phase2-facts-card" id="launchFacts" type="button">
+          <span class="phase2-launch-icon">💡</span><span class="phase2-launch-label">EVERGREEN DISCOVERY</span>
+          <strong>Amazing Facts & Ideas</strong><span>Science, space, history, technology and nature topics.</span><span class="phase2-launch-cta">Explore Facts <b>→</b></span>
+        </button>
+      </div>
     </section>
     <section class="workspace-page" id="trendingNowPage">
     <section class="controls" id="trendKeywords" aria-label="Trend filters">
@@ -425,6 +461,30 @@
       <div id="newsMessage" class="message" style="margin-top:12px">Loading latest headlines…</div>
       <div id="newsResults" class="grid" style="margin-top:18px"></div>
       <p class="notice">Headlines public RSS feeds se aati hain. Important news ko original publisher se verify karein.</p>
+    </section>
+
+
+    <section class="panel" id="evergreenFacts" hidden>
+      <div class="studio-head">
+        <div><h2>💡 Evergreen Facts Radar</h2><p>Science, space, history, technology aur nature ke source-linked topic ideas. Discovery results automatically verified facts nahi hain.</p></div>
+        <span class="tag">FACT DISCOVERY</span>
+      </div>
+      <div class="topic-row">
+        <select id="factsCategory" aria-label="Facts category">
+          <option value="all">All categories</option>
+          <option value="space">Space & Universe</option>
+          <option value="human_body">Human Body</option>
+          <option value="history">History & Mystery</option>
+          <option value="technology">Technology & Inventions</option>
+          <option value="nature">Nature & Animals</option>
+          <option value="science">Science & Physics</option>
+        </select>
+        <select id="factsLimit" aria-label="Facts results limit"><option value="10">Latest 10</option><option value="20" selected>Latest 20</option><option value="30">Latest 30</option><option value="40">Latest 40</option></select>
+        <button id="factsRefreshBtn" class="btn" type="button">Discover Topics ↻</button>
+      </div>
+      <div id="factsMessage" class="message" role="status" style="margin-top:12px">Discover source-linked evergreen topics.</div>
+      <div id="factsResults" class="grid" style="margin-top:18px"></div>
+      <p class="notice">Important: Results are topic discovery only. Open the original publisher or research source and verify each claim before publishing.</p>
     </section>
 
     <section class="panel" id="videoResearch">
@@ -2057,11 +2117,16 @@ aiButton.addEventListener("click", async () => {
         card.className = "trend-card";
         const source = document.createElement("span");
         source.className = "tag";
-        source.textContent = article.source || "Hindi News";
+        source.textContent = `${article.source || "Hindi News"} · ${(article.news_stage || "date_unknown").replaceAll("_", " ").toUpperCase()}`;
         const title = document.createElement("h3");
         title.textContent = article.title || "News headline";
         const summary = document.createElement("p");
         summary.textContent = article.summary || "Original news padhne ke liye link kholen.";
+        const verification = document.createElement("p");
+        verification.className = "notice";
+        verification.textContent = article.news_stage === "old"
+          ? "Older report: check the event date before treating it as current."
+          : "Viral status is not measured. Confirm important details with the original publisher.";
         const actions = document.createElement("div");
         actions.className = "card-actions";
         const use = document.createElement("button");
@@ -2097,15 +2162,94 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
           link.textContent = "Read Original ↗";
           actions.append(link);
         }
-        card.append(source, title, summary, actions);
+        card.append(source, title, summary, verification, actions);
         box.append(card);
       });
+      const sourceCount = data.sources ? Object.values(data.sources).filter(value => value === "ok").length : 0;
+      message.textContent = `${articles.length} headlines available · ${sourceCount} sources responding${data.cached ? " · cached" : ""}`;
     } catch (error) {
       message.textContent = error.message;
       message.className = "message error";
     } finally {
       button.disabled = false;
       button.textContent = "Refresh News ↻";
+    }
+  }
+
+
+  let factsLoaded = false;
+  async function loadEvergreenFacts() {
+    factsLoaded = true;
+    const button = $("factsRefreshBtn");
+    const message = $("factsMessage");
+    const box = $("factsResults");
+    button.disabled = true;
+    button.textContent = "Discovering…";
+    message.textContent = "Public indexed sources check ho rahe hain...";
+    message.className = "message";
+    box.replaceChildren();
+    try {
+      const params = new URLSearchParams({
+        category: $("factsCategory").value,
+        limit: $("factsLimit").value
+      });
+      const data = await readJson(await fetch(apiUrl(`/api/facts?${params.toString()}`)));
+      const articles = Array.isArray(data.articles) ? data.articles : [];
+      message.textContent = `${articles.length} topic candidates available${data.cached ? " · cached" : ""}`;
+      if (!articles.length) {
+        message.textContent = "Is category mein abhi source-linked topics nahi mile. Baad mein refresh karein.";
+        return;
+      }
+      articles.forEach(article => {
+        const card = document.createElement("article");
+        card.className = "trend-card";
+        const source = document.createElement("span");
+        source.className = "tag";
+        source.textContent = `${(article.category || "fact").replaceAll("_", " ")} · UNVERIFIED`;
+        const title = document.createElement("h3");
+        title.textContent = article.title || "Topic candidate";
+        const summary = document.createElement("p");
+        summary.textContent = article.summary || "Original source kholkar claim verify karein.";
+        const status = document.createElement("p");
+        status.className = "notice";
+        status.textContent = article.verification_note || "Discovery result only; verify before publishing.";
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const use = document.createElement("button");
+        use.className = "mini-btn";
+        use.textContent = "Create Shorts Pack ✦";
+        use.addEventListener("click", () => {
+          const topic = `Evergreen topic candidate: ${article.title || ""}
+Category: ${article.category || "General"}
+Summary from indexed source: ${article.summary || "No summary available."}
+Source: ${article.source || "Unknown"}
+Original source URL: ${article.source_url || "Not available"}
+Verification status: UNVERIFIED — independently verify the original source before stating claims.
+
+Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. Do not invent facts, numbers, dates, or claims. Clearly flag anything that cannot be verified. Include a catchy title, 3-second hook, complete script, scene-by-scene visual suggestions, description, SEO tags and hashtags.`;
+          requestScript(topic, "Hindi", use);
+        });
+        actions.append(use);
+        if (article.source_url && /^https?:\/\//i.test(article.source_url)) {
+          const link = document.createElement("a");
+          link.href = article.source_url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "text-link";
+          link.textContent = "Open Source ↗";
+          actions.append(link);
+        }
+        card.append(source, title, summary, status, actions);
+        box.append(card);
+      });
+      const available = data.sources ? Object.values(data.sources).filter(value => value === "ok").length : 0;
+      message.textContent = `${articles.length} topic candidates · ${available} categories responding`;
+    } catch (error) {
+      message.textContent = error.message;
+      message.className = "message error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Discover Topics ↻";
     }
   }
 
@@ -2190,6 +2334,11 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
 
   $("newsRefreshBtn").addEventListener("click", loadHindiNews);
   $("newsLimit").addEventListener("change", loadHindiNews);
+  $("factsRefreshBtn").addEventListener("click", loadEvergreenFacts);
+  $("factsCategory").addEventListener("change", loadEvergreenFacts);
+  $("factsLimit").addEventListener("change", loadEvergreenFacts);
+  $("launchNews").addEventListener("click", () => sidebar.querySelector('[data-target="breakingNews"]').click());
+  $("launchFacts").addEventListener("click", () => sidebar.querySelector('[data-target="evergreenFacts"]').click());
   $("researchBtn").addEventListener("click", searchViralVideos);
   $("researchQuery").addEventListener("keydown", event => { if (event.key === "Enter") searchViralVideos(); });
   $("refreshBtn").addEventListener("click", loadTrends);
@@ -2274,6 +2423,10 @@ Keep the reporting factual. Do not invent facts or unverified details.`;
         if (target && target.id === "breakingNews") {
           target.hidden = false;
           if (!newsLoaded) loadHindiNews();
+        }
+        if (target && target.id === "evergreenFacts") {
+          target.hidden = false;
+          if (!factsLoaded) loadEvergreenFacts();
         }
         if (target && targetId !== "pageTop") target.scrollIntoView({behavior:"smooth", block:"start"});
         sidebar.querySelectorAll(".side-link").forEach(item => item.classList.toggle("active", item === link));
