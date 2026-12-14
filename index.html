@@ -624,6 +624,7 @@
   const API_BASE = "https://trendradar-viral-radar-test-api.onrender.com".replace(/\/$/, "");
   const $ = (id) => document.getElementById(id);
   let currentTrends = [];
+  let viralRadarLoaded = false;
 
   function apiUrl(path) { return API_BASE + path; }
 
@@ -2368,6 +2369,7 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       const params = new URLSearchParams({limit: $("viralRadarLimit").value});
       if ($("viralRadarCountry").value) params.set("country", $("viralRadarCountry").value);
       const data = await readJson(await fetch(apiUrl("/api/viral-radar/trending?" + params.toString())));
+      viralRadarLoaded = true;
       const rows = Array.isArray(data.results) ? data.results : [];
       message.textContent = rows.length + " topics mile · source status: " + Object.entries(data.sources || {}).map(([k,v]) => k.replaceAll("_"," ") + " " + v).join(" · ");
       if (!rows.length) {
@@ -2507,6 +2509,8 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       } else {
         workspacePages.forEach(id => $(id)?.classList.remove("active"));
         if (targetId === "pageTop") window.scrollTo({top:0, behavior:"smooth"});
+        if (target && targetId !== "pageTop") target.hidden = false;
+        if (targetId === "universalViralRadar" && !viralRadarLoaded) loadUniversalViralRadar();
         if (target && target.id === "breakingNews") {
           target.hidden = false;
           if (!newsLoaded) loadHindiNews();
