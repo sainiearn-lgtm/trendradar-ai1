@@ -2392,6 +2392,7 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       message.textContent = rows.length + " topics mile · source status: " + Object.entries(data.sources || {}).map(([k,v]) => k.replaceAll("_"," ") + " " + v).join(" · ");
       if (!rows.length) {
         message.textContent += ". Sources temporarily unavailable ho sakte hain; thodi der baad retry karein.";
+        await loadYouTubeSearchKeywords();
         return;
       }
       rows.forEach(item => {
