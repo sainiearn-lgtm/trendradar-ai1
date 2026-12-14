@@ -42,15 +42,27 @@ def _date(value: str | None) -> datetime | None:
         return None
 
 
-def _score(trend_regions: int, news_sources: int, instagram_hits: int, age_hours: float | None) -> int:
-    # Transparent proxy score, not measured search volume or guaranteed virality.
-    signals = []
-    signals.append((35, min(100, trend_regions * 25)))
-    signals.append((25, min(100, news_sources * 35)))
-    signals.append((20, min(100, instagram_hits * 50)))
+def _score(
+    trend_regions: int,
+    news_sources: int,
+    instagram_hits: int,
+    age_hours: float | None,
+    total_regions: int = 6,
+) -> int:
+    """Estimate opportunity from comparable signals; never treat missing IG indexing as a negative."""
+    region_count = max(1, total_regions)
+    coverage = min(1.0, max(0, trend_regions) / region_count)
+    # A single-region trend is still useful; multi-region presence raises confidence.
+    trend_strength = 25 + 75 * coverage
+    # Distinct publishers add evidence, with diminishing returns.
+    news_strength = {0: 0, 1: 50, 2: 70, 3: 85}.get(
+        min(max(0, news_sources), 3), 100
+    )
+    signals = [(45, trend_strength), (30, news_strength)]
     if age_hours is not None:
-        freshness = max(0, min(100, 100 - age_hours * 2))
-        signals.append((20, freshness))
+        # Freshness falls gradually instead of dropping sharply after a few hours.
+        freshness = max(0, min(100, 100 - max(0, age_hours) * (100 / 72)))
+        signals.append((25, freshness))
     total_weight = sum(weight for weight, _ in signals)
     return round(sum(weight * value for weight, value in signals) / total_weight) if total_weight else 0
 
@@ -164,7 +176,7 @@ async def viral_radar_trending(
         published = _date(row.get("published_at"))
         age = max(0, (now - published).total_seconds() / 3600) if published else None
         source_rows = row["sources"][:8]
-        score = _score(row["trend_regions"], len(row["news_sources"]), row["instagram_hits"], age)
+        score = _score(row["trend_regions"], len(row["news_sources"]), row["instagram_hits"], age, len(selected))
         if score >= 90:
             level = "Extremely High"
         elif score >= 75:
@@ -184,9 +196,14 @@ async def viral_radar_trending(
             "trend_regions": row["trend_regions"],
             "news_source_count": len(row["news_sources"]),
             "instagram_public_index_hits": row["instagram_hits"],
+            "score_breakdown": {
+                "google_trends_region_coverage": round(100 * row["trend_regions"] / max(1, len(selected))),
+                "distinct_news_publishers": len(row["news_sources"]),
+                "freshness_hours": round(age, 1) if age is not None else None,
+            },
             "published_at": row.get("published_at"),
             "sources": source_rows,
-            "score_note": "Estimated opportunity score from public signals; not exact YouTube searches, Instagram views, or guaranteed virality.",
+            "score_note": "Estimated opportunity score from regional Google Trends coverage, distinct news publishers, and freshness. Instagram public-index hits are shown separately and are not treated as measured engagement.",
         })
     results.sort(key=lambda item: (item["score"], item["topic"]), reverse=True)
     payload = {
