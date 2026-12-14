@@ -46,5 +46,46 @@ class ViralRadarTests(unittest.TestCase):
         self.assertLessEqual(body["results"][0]["score"], 100)
 
 
+    def test_search_keywords_uses_youtube_suggestions_and_discloses_volume_limit(self):
+        async def fake_rss(client, url, params=None):
+            if "trends.google.com" in url:
+                return [{"title": "Instagram outage", "url": "https://trends.google.com/sample", "published_at": None, "source": ""}]
+            return [{"title": "Instagram outage reported in India", "url": "https://news.google.com/sample", "published_at": None, "source": "Example News"}]
+
+        async def fake_suggestions(client, query, country=None):
+            if query == "instagram down":
+                return ["instagram down today", "instagram not working"]
+            if query == "Instagram outage":
+                return ["instagram outage today"]
+            return []
+
+        with patch.object(viral_radar, "_rss", side_effect=fake_rss), patch.object(
+            viral_radar, "_youtube_suggestions", side_effect=fake_suggestions
+        ):
+            response = TestClient(main.app).get("/api/viral-radar/search-keywords?limit=10&country=IN")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertGreater(body["count"], 0)
+        self.assertEqual(body["results"][0]["signal"], "YouTube autocomplete suggestion")
+        self.assertIsNone(body["results"][0]["search_volume"])
+        self.assertIn("not publicly provided", body["results"][0]["interest_note"])
+        self.assertIn("youtube_autocomplete", body["sources"])
+
+    def test_search_keywords_returns_empty_results_when_sources_fail(self):
+        async def fail_rss(client, url, params=None):
+            raise RuntimeError("source unavailable")
+
+        async def fail_suggestions(client, query, country=None):
+            raise RuntimeError("autocomplete unavailable")
+
+        with patch.object(viral_radar, "_rss", side_effect=fail_rss), patch.object(
+            viral_radar, "_youtube_suggestions", side_effect=fail_suggestions
+        ):
+            response = TestClient(main.app).get("/api/viral-radar/search-keywords?limit=10&country=IN")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["count"], 0)
+        self.assertEqual(response.json()["sources"]["youtube_autocomplete"], "unavailable")
+
+
 if __name__ == "__main__":
     unittest.main()
