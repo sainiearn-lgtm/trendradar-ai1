@@ -1,0 +1,39 @@
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+import main
+import viral_radar
+
+
+class ViralRadarTests(unittest.TestCase):
+    def test_score_stays_between_zero_and_one_hundred(self):
+        self.assertGreaterEqual(viral_radar._score(0, 0, 0, None), 0)
+        self.assertLessEqual(viral_radar._score(10, 10, 10, 0), 100)
+
+    def test_score_normalizes_when_freshness_is_missing(self):
+        score = viral_radar._score(2, 2, 1, None)
+        self.assertGreater(score, 0)
+        self.assertLessEqual(score, 100)
+
+    def test_radar_endpoint_returns_source_transparency(self):
+        async def fake_rss(client, url, params=None):
+            if "trends.google.com" in url:
+                return [{"title": "Sample AI Topic", "url": "https://trends.google.com/sample", "published_at": None, "source": ""}]
+            if params and "instagram.com" in params.get("q", ""):
+                return []
+            return [{"title": "Sample AI Topic", "url": "https://news.google.com/sample", "published_at": None, "source": "Example News"}]
+
+        with patch.object(viral_radar, "_rss", side_effect=fake_rss):
+            response = TestClient(main.app).get("/api/viral-radar/trending?limit=10&country=IN")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertIn("sources", body)
+        self.assertEqual(body["count"], 1)
+        self.assertGreaterEqual(body["results"][0]["score"], 0)
+        self.assertLessEqual(body["results"][0]["score"], 100)
+
+
+if __name__ == "__main__":
+    unittest.main()
