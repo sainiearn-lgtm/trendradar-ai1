@@ -55,9 +55,7 @@ def _score(
     # A single-region trend is still useful; multi-region presence raises confidence.
     trend_strength = 25 + 75 * coverage
     # Distinct publishers add evidence, with diminishing returns.
-    news_strength = {0: 0, 1: 50, 2: 70, 3: 85}.get(
-        min(max(0, news_sources), 3), 100
-    )
+    news_strength = 0 if news_sources <= 0 else min(100, 35 + 15 * news_sources)
     signals = [(45, trend_strength), (30, news_strength)]
     if age_hours is not None:
         # Freshness falls gradually instead of dropping sharply after a few hours.
