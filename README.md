@@ -16,6 +16,17 @@ TrendRadar AI is a responsive creator-intelligence dashboard. It combines public
 - Facts discovery results are marked `unverified`. The endpoint does not claim that a Google News search result proves a scientific or historical claim. Open the linked source and verify before publishing.
 - The dashboard includes an Evergreen Facts section and lets a topic candidate be passed to the existing Script Studio with explicit verification instructions.
 
+## Universal Viral Radar (Phase 1)
+
+- `GET /api/viral-radar/trending?limit=40` returns a worldwide-by-default discovery feed assembled from available Google Trends regional RSS and Google News RSS signals.
+- Optional `country=IN|US|GB|CA|AU|DE` narrows Google Trends collection to one supported region; without it, all six configured regions are queried together.
+- Results are deduplicated by normalized headline/topic and sorted by a transparent 0–100 estimated opportunity score.
+- The current score uses Google Trends regional presence (35%), Google News source coverage (25%), publicly indexed Instagram Reel discovery (20%), and freshness (20%). Missing freshness data is excluded and remaining weights are normalized.
+- This is an opportunity estimate, not exact YouTube keyword search volume, Instagram view/like counts, or a promise of virality. Google Trends is a search-interest proxy and is not YouTube-only data.
+- Instagram discovery uses Google News indexing for public Reel URLs. It is not a complete live Instagram trending feed and does not verify Reel engagement.
+- YouTube Data API key status is reported separately; its public API does not expose exact keyword search volume. Do not interpret popular-video results as keyword search counts.
+- Feed availability varies by country and provider. Check the returned `sources` object and each result's `sources` links before using a topic.
+
 ## What is included
 
 - FastAPI backend with `/`, `/api/health`, `/api/trends`, and `/api/script`.
