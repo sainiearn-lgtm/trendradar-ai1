@@ -1,0 +1,202 @@
+from __future__ import annotations
+
+import os
+import re
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote_plus
+
+import httpx
+from fastapi import APIRouter, Query
+
+router = APIRouter()
+CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "900"))
+TIMEOUT = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "12"))
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
+_cache: dict[str, tuple[float, dict]] = {}
+REGIONS = {
+    "IN": ("India", "en-IN", "IN:en"),
+    "US": ("United States", "en-US", "US:en"),
+    "GB": ("United Kingdom", "en-GB", "GB:en"),
+    "CA": ("Canada", "en-CA", "CA:en"),
+    "AU": ("Australia", "en-AU", "AU:en"),
+    "DE": ("Germany", "de-DE", "DE:de"),
+}
+
+
+def _clean(value: str, limit: int = 240) -> str:
+    return re.sub(r"\\s+", " ", value or "").strip()[:limit]
+
+
+def _date(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = parsedate_to_datetime(value)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _score(trend_regions: int, news_sources: int, instagram_hits: int, age_hours: float | None) -> int:
+    # Transparent proxy score, not measured search volume or guaranteed virality.
+    signals = []
+    signals.append((35, min(100, trend_regions * 25)))
+    signals.append((25, min(100, news_sources * 35)))
+    signals.append((20, min(100, instagram_hits * 50)))
+    if age_hours is not None:
+        freshness = max(0, min(100, 100 - age_hours * 2))
+        signals.append((20, freshness))
+    total_weight = sum(weight for weight, _ in signals)
+    return round(sum(weight * value for weight, value in signals) / total_weight) if total_weight else 0
+
+
+async def _rss(client: httpx.AsyncClient, url: str, params: dict | None = None) -> list[dict]:
+    response = await client.get(url, params=params, headers={"User-Agent": "TrendRadarAI/1.0"}, timeout=TIMEOUT)
+    response.raise_for_status()
+    root = ET.fromstring(response.text)
+    rows = []
+    for item in root.findall(".//item")[:50]:
+        title = _clean(item.findtext("title"))
+        link = _clean(item.findtext("link"), 1200)
+        if not title or not link.startswith("http"):
+            continue
+        rows.append({
+            "title": title,
+            "url": link,
+            "published_at": item.findtext("pubDate"),
+            "source": _clean(item.findtext("source") or "", 100),
+        })
+    return rows
+
+
+@router.get("/api/viral-radar/trending")
+async def viral_radar_trending(
+    limit: int = Query(40, ge=5, le=100),
+    country: str | None = None,
+    category: str | None = None,
+):
+    """Worldwide discovery feed built from available public signals."""
+    key = f"viral-radar:{limit}:{country or 'WORLD'}:{category or 'all'}"
+    cached = _cache.get(key)
+    if cached and time.monotonic() - cached[0] < CACHE_TTL:
+        payload = dict(cached[1])
+        payload["cached"] = True
+        return payload
+
+    selected = [country.upper()] if country and country.upper() in REGIONS else list(REGIONS)
+    topics: dict[str, dict] = {}
+    status: dict[str, str] = {}
+    now = datetime.now(timezone.utc)
+
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        async def collect_region(code: str):
+            name, hl, ceid = REGIONS[code]
+            try:
+                rows = await _rss(client, "https://trends.google.com/trending/rss", {"geo": code})
+                status[f"google_trends_{code}"] = "ok"
+                for row in rows:
+                    norm = re.sub(r"[^a-z0-9]+", " ", row["title"].lower()).strip()
+                    if not norm:
+                        continue
+                    entry = topics.setdefault(norm, {
+                        "topic": row["title"], "countries": [], "trend_regions": 0,
+                        "news_sources": set(), "instagram_hits": 0, "sources": [],
+                        "published_at": row["published_at"],
+                    })
+                    if code not in entry["countries"]:
+                        entry["countries"].append(code)
+                        entry["trend_regions"] += 1
+                    entry["sources"].append({"name": f"Google Trends · {name}", "url": row["url"]})
+            except Exception:
+                status[f"google_trends_{code}"] = "unavailable"
+
+        import asyncio
+        await asyncio.gather(*(collect_region(code) for code in selected))
+
+        try:
+            news = await _rss(client, "https://news.google.com/rss", {
+                "q": category or "world news trending",
+                "hl": "en-US", "gl": "US", "ceid": "US:en",
+            })
+            status["google_news_worldwide"] = "ok"
+            for row in news:
+                norm = re.sub(r"[^a-z0-9]+", " ", row["title"].lower()).strip()
+                if not norm:
+                    continue
+                entry = topics.setdefault(norm, {
+                    "topic": row["title"], "countries": [], "trend_regions": 0,
+                    "news_sources": set(), "instagram_hits": 0, "sources": [],
+                    "published_at": row["published_at"],
+                })
+                entry["news_sources"].add(row["source"] or "Google News")
+                entry["sources"].append({"name": row["source"] or "Google News", "url": row["url"]})
+                entry["published_at"] = entry["published_at"] or row["published_at"]
+        except Exception:
+            status["google_news_worldwide"] = "unavailable"
+
+        # Instagram results are discovery links from public search indexing, not a full feed.
+        try:
+            insta = await _rss(client, "https://news.google.com/rss", {
+                "q": "site:instagram.com/reel trending viral",
+                "hl": "en-US", "gl": "US", "ceid": "US:en",
+            })
+            status["instagram_public_index"] = "ok"
+            for row in insta:
+                norm = re.sub(r"[^a-z0-9]+", " ", row["title"].lower()).strip()
+                if norm in topics:
+                    topics[norm]["instagram_hits"] += 1
+                    topics[norm]["sources"].append({"name": "Instagram public index", "url": row["url"]})
+        except Exception:
+            status["instagram_public_index"] = "unavailable"
+
+        if YOUTUBE_API_KEY:
+            status["youtube_api"] = "configured"
+        else:
+            status["youtube_api"] = "not_configured"
+
+    results = []
+    for row in topics.values():
+        published = _date(row.get("published_at"))
+        age = max(0, (now - published).total_seconds() / 3600) if published else None
+        source_rows = row["sources"][:8]
+        score = _score(row["trend_regions"], len(row["news_sources"]), row["instagram_hits"], age)
+        if score >= 90:
+            level = "Extremely High"
+        elif score >= 75:
+            level = "High"
+        elif score >= 60:
+            level = "Good Potential"
+        elif score >= 40:
+            level = "Medium"
+        else:
+            level = "Low"
+        results.append({
+            "topic": row["topic"],
+            "score": score,
+            "level": level,
+            "direction": "Rising" if row["trend_regions"] or row["news_sources"] else "Stable",
+            "countries": row["countries"] or ["Worldwide / not classified"],
+            "trend_regions": row["trend_regions"],
+            "news_source_count": len(row["news_sources"]),
+            "instagram_public_index_hits": row["instagram_hits"],
+            "published_at": row.get("published_at"),
+            "sources": source_rows,
+            "score_note": "Estimated opportunity score from public signals; not exact YouTube searches, Instagram views, or guaranteed virality.",
+        })
+    results.sort(key=lambda item: (item["score"], item["topic"]), reverse=True)
+    payload = {
+        "count": min(len(results), limit),
+        "region_scope": selected,
+        "results": results[:limit],
+        "sources": status,
+        "updated_at": now.isoformat(),
+        "cached": False,
+        "notice": "Worldwide discovery uses available feeds and is not exhaustive for every country. Instagram links come from public indexing; Reel views and likes are not verified.",
+    }
+    _cache[key] = (time.monotonic(), payload)
+    return payload
