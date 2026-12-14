@@ -47,6 +47,7 @@ class ViralRadarTests(unittest.TestCase):
 
 
     def test_search_keywords_uses_youtube_suggestions_and_discloses_volume_limit(self):
+        viral_radar._cache.clear()
         async def fake_rss(client, url, params=None):
             if "trends.google.com" in url:
                 return [{"title": "Instagram outage", "url": "https://trends.google.com/sample", "published_at": None, "source": ""}]
@@ -72,6 +73,7 @@ class ViralRadarTests(unittest.TestCase):
         self.assertIn("youtube_autocomplete", body["sources"])
 
     def test_search_keywords_returns_empty_results_when_sources_fail(self):
+        viral_radar._cache.clear()
         async def fail_rss(client, url, params=None):
             raise RuntimeError("source unavailable")
 
