@@ -155,9 +155,9 @@ async def viral_radar_trending(
             status["instagram_public_index"] = "unavailable"
 
         if YOUTUBE_API_KEY:
-            status["youtube_api"] = "configured"
+            status["youtube_data_api"] = "configured_for_video_research_only"
         else:
-            status["youtube_api"] = "not_configured"
+            status["youtube_data_api"] = "not_used_for_search_volume"
 
     results = []
     for row in topics.values():
