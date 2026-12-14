@@ -215,3 +215,146 @@ async def viral_radar_trending(
     }
     _cache[key] = (time.monotonic(), payload)
     return payload
+
+
+def _keyword_key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+async def _youtube_suggestions(
+    client: httpx.AsyncClient,
+    query: str,
+    country: str | None = None,
+) -> list[str]:
+    """Fetch public YouTube autocomplete phrases; this is not search-volume data."""
+    region = (country or "US").upper()
+    hl = {"IN": "en-IN", "US": "en-US", "GB": "en-GB", "CA": "en-CA", "AU": "en-AU", "DE": "de-DE"}.get(region, "en-US")
+    response = await client.get(
+        "https://suggestqueries.google.com/complete/search",
+        params={"client": "firefox", "ds": "yt", "q": query, "hl": hl, "gl": region},
+        headers={"User-Agent": "Mozilla/5.0 TrendRadarAI/1.0"},
+        timeout=TIMEOUT,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
+        return []
+    return [_clean(str(item), 180) for item in payload[1] if isinstance(item, str) and _clean(item)]
+
+
+@router.get("/api/viral-radar/search-keywords")
+async def viral_radar_search_keywords(
+    limit: int = Query(30, ge=5, le=100),
+    country: str | None = None,
+):
+    """Discover phrases suggested by YouTube autocomplete, enriched with public trend/news evidence."""
+    selected = [country.upper()] if country and country.upper() in REGIONS else ["IN"]
+    cache_key = f"viral-radar-search:{limit}:{selected[0]}"
+    cached = _cache.get(cache_key)
+    if cached and time.monotonic() - cached[0] < CACHE_TTL:
+        payload = dict(cached[1])
+        payload["cached"] = True
+        return payload
+
+    trend_titles: list[str] = []
+    news_titles: list[str] = []
+    source_status: dict[str, str] = {}
+    now = datetime.now(timezone.utc)
+    code = selected[0]
+    _, hl, ceid = REGIONS[code]
+    seeds = [
+        "instagram down", "instagram not working", "whatsapp down",
+        "youtube not working", "facebook down", "server down today",
+        "breaking news today", "viral video today", "trending topic today",
+        "latest update today",
+    ]
+
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        try:
+            rows = await _rss(client, "https://trends.google.com/trending/rss", {"geo": code})
+            trend_titles = [row["title"] for row in rows[:20]]
+            source_status["google_trends"] = "ok"
+        except Exception:
+            source_status["google_trends"] = "unavailable"
+        try:
+            news = await _rss(client, "https://news.google.com/rss", {
+                "q": "India trending OR breaking news" if code == "IN" else "trending OR breaking news",
+                "hl": hl, "gl": code, "ceid": ceid,
+            })
+            news_titles = [row["title"] for row in news[:20]]
+            source_status["google_news"] = "ok"
+        except Exception:
+            source_status["google_news"] = "unavailable"
+
+        # Seed from current public trend headlines, plus a small set of outage/breaking searches.
+        query_seeds = list(dict.fromkeys(seeds + trend_titles[:12]))
+        source_status["youtube_autocomplete"] = "checking"
+        import asyncio
+        async def fetch_one(seed: str):
+            try:
+                return seed, await _youtube_suggestions(client, seed, code), None
+            except Exception as exc:
+                return seed, [], type(exc).__name__
+        fetched = await asyncio.gather(*(fetch_one(seed) for seed in query_seeds[:22]))
+        suggestions: dict[str, dict] = {}
+        failed = 0
+        for seed, phrases, error in fetched:
+            if error:
+                failed += 1
+                continue
+            for phrase in phrases:
+                key = _keyword_key(phrase)
+                if not key:
+                    continue
+                entry = suggestions.setdefault(key, {
+                    "keyword": phrase, "seed_queries": [], "trend_match": False,
+                    "news_match": False,
+                })
+                if seed not in entry["seed_queries"]:
+                    entry["seed_queries"].append(seed)
+                phrase_key = _keyword_key(phrase)
+                if any(phrase_key in _keyword_key(title) or _keyword_key(title) in phrase_key for title in trend_titles if _keyword_key(title)):
+                    entry["trend_match"] = True
+                if any(phrase_key in _keyword_key(title) or _keyword_key(title) in phrase_key for title in news_titles if _keyword_key(title)):
+                    entry["news_match"] = True
+        source_status["youtube_autocomplete"] = "ok" if len(fetched) > failed else "unavailable"
+
+    results = []
+    for entry in suggestions.values():
+        score = 35
+        if entry["trend_match"]:
+            score += 35
+        if entry["news_match"]:
+            score += 20
+        if len(entry["seed_queries"]) > 1:
+            score += min(10, (len(entry["seed_queries"]) - 1) * 5)
+        score = min(100, score)
+        if score >= 80:
+            level = "Strong evidence"
+        elif score >= 60:
+            level = "Trend/news supported"
+        else:
+            level = "Autocomplete discovery"
+        results.append({
+            "keyword": entry["keyword"],
+            "score": score,
+            "level": level,
+            "signal": "YouTube autocomplete suggestion",
+            "trend_match": entry["trend_match"],
+            "news_match": entry["news_match"],
+            "seed_queries": entry["seed_queries"][:5],
+            "search_volume": None,
+            "interest_note": "Suggested phrase only; exact YouTube search count is not publicly provided.",
+        })
+    results.sort(key=lambda item: (item["score"], len(item["seed_queries"]), item["keyword"]), reverse=True)
+    payload = {
+        "count": min(limit, len(results)),
+        "country": code,
+        "results": results[:limit],
+        "sources": source_status,
+        "updated_at": now.isoformat(),
+        "cached": False,
+        "notice": "YouTube autocomplete reveals suggested search phrases, not exact search volume or proof of a rising search spike. Scores summarize corroborating public trend/news evidence and repeated suggestion appearances.",
+    }
+    _cache[cache_key] = (time.monotonic(), payload)
+    return payload
