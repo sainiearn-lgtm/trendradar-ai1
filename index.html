@@ -469,7 +469,25 @@
       </div>
       <div class="message" id="viralRadarMessage" role="status" style="margin-top:12px">Worldwide topic signals load karne ke liye button dabayein.</div>
       <div class="grid" id="viralRadarResults" style="margin-top:18px"></div>
-      <p class="notice">Score ek estimated opportunity signal hai, exact YouTube search volume, Instagram views ya guaranteed virality nahi. Instagram links publicly indexed content se milte hain; complete live Reels feed nahi.</p>
+      <div class="studio-head" style="margin-top:26px">
+        <div><h3>🔎 YouTube Search Keywords</h3><p>Autocomplete suggestions + Google Trends/news evidence. Ye exact search volume nahi hai.</p></div>
+        <span class="tag">SEARCH DISCOVERY</span>
+      </div>
+      <div class="topic-row">
+        <select id="viralSearchCountry" aria-label="Search keyword country">
+          <option value="IN">India</option><option value="US">United States</option>
+          <option value="GB">United Kingdom</option><option value="CA">Canada</option>
+          <option value="AU">Australia</option><option value="DE">Germany</option>
+        </select>
+        <select id="viralSearchLimit" aria-label="Number of search keywords">
+          <option value="10">Top 10</option><option value="20" selected>Top 20</option><option value="30">Top 30</option>
+        </select>
+        <button class="btn secondary" id="viralSearchRefresh" type="button">Find Search Keywords ↻</button>
+      </div>
+      <div class="message" id="viralSearchMessage" role="status" style="margin-top:10px">YouTube search suggestions load karne ke liye button dabayein.</div>
+      <div class="grid" id="viralSearchResults" style="margin-top:14px"></div>
+      <p class="notice">Search suggestions log kya type kar sakte hain uska signal hain; exact YouTube search counts public nahi hote. Score corroborating public signals ka estimate hai, guaranteed virality nahi.</p>
+      <p class="notice">Instagram links publicly indexed content se milte hain; complete live Reels feed ya Reel views/likes available nahi.</p>
     </section>
 
     <section class="panel" id="breakingNews" hidden>
@@ -2409,6 +2427,7 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
         notice.textContent = data.notice;
         box.append(notice);
       }
+      await loadYouTubeSearchKeywords();
     } catch (error) {
       message.textContent = error.message || "Viral Radar load nahi ho paya.";
       message.className = "message error";
@@ -2417,6 +2436,72 @@ Create a 30–60 second Hindi/Hinglish educational YouTube Shorts content pack. 
       button.textContent = "Find Viral Topics ↻";
     }
   }
+
+
+  async function loadYouTubeSearchKeywords() {
+    const button = $("viralSearchRefresh");
+    const message = $("viralSearchMessage");
+    const box = $("viralSearchResults");
+    if (!button || !message || !box) return;
+    button.disabled = true;
+    button.textContent = "Searching…";
+    message.textContent = "YouTube autocomplete suggestions aur public trend signals check ho rahe hain…";
+    message.className = "message";
+    box.replaceChildren();
+    try {
+      const params = new URLSearchParams({
+        limit: $("viralSearchLimit").value,
+        country: $("viralSearchCountry").value
+      });
+      const data = await readJson(await fetch(apiUrl("/api/viral-radar/search-keywords?" + params.toString())));
+      const rows = Array.isArray(data.results) ? data.results : [];
+      message.textContent = rows.length + " search phrases mile · sources: " + Object.entries(data.sources || {}).map(([k,v]) => k.replaceAll("_"," ") + " " + v).join(" · ");
+      rows.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "trend-card";
+        const title = document.createElement("h3");
+        title.textContent = item.keyword;
+        const score = document.createElement("strong");
+        score.textContent = item.score + "/100 · " + item.level;
+        score.style.cssText = "display:block;margin:8px 0";
+        const detail = document.createElement("p");
+        detail.textContent = item.signal + " · " + (item.trend_match ? "Google Trends match" : "No exact Trends match") + " · " + (item.news_match ? "News supported" : "No matching news evidence");
+        const note = document.createElement("p");
+        note.className = "notice";
+        note.textContent = item.interest_note;
+        const searchLink = document.createElement("a");
+        searchLink.className = "text-link";
+        searchLink.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(item.keyword);
+        searchLink.target = "_blank";
+        searchLink.rel = "noopener noreferrer";
+        searchLink.textContent = "Search on YouTube ↗";
+        card.append(title, score, detail, note, searchLink);
+        box.append(card);
+      });
+      if (!rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Search suggestions abhi nahi mile. Sources status check karein aur thodi der baad retry karein.";
+        box.append(empty);
+      }
+      if (data.notice) {
+        const notice = document.createElement("p");
+        notice.className = "notice";
+        notice.textContent = data.notice;
+        box.append(notice);
+      }
+    } catch (error) {
+      message.textContent = error.message || "Search keywords load nahi ho paye.";
+      message.className = "message error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Find Search Keywords ↻";
+    }
+  }
+
+  $("viralSearchRefresh").addEventListener("click", loadYouTubeSearchKeywords);
+  $("viralSearchCountry").addEventListener("change", loadYouTubeSearchKeywords);
+  $("viralSearchLimit").addEventListener("change", loadYouTubeSearchKeywords);
 
   $("viralRadarRefresh").addEventListener("click", loadUniversalViralRadar);
   $("viralRadarCountry").addEventListener("change", loadUniversalViralRadar);
