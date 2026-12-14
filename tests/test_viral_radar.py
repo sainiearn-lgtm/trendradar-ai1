@@ -17,6 +17,17 @@ class ViralRadarTests(unittest.TestCase):
         self.assertGreater(score, 0)
         self.assertLessEqual(score, 100)
 
+    def test_country_scope_uses_selected_region_count(self):
+        india_score = viral_radar._score(1, 1, 0, 0, total_regions=1)
+        worldwide_score = viral_radar._score(1, 1, 0, 0, total_regions=6)
+        self.assertGreater(india_score, worldwide_score)
+        self.assertGreaterEqual(india_score, 75)
+
+    def test_missing_instagram_index_hits_do_not_reduce_score(self):
+        without_instagram = viral_radar._score(1, 2, 0, 6, total_regions=1)
+        with_unverified_index_hits = viral_radar._score(1, 2, 8, 6, total_regions=1)
+        self.assertEqual(without_instagram, with_unverified_index_hits)
+
     def test_radar_endpoint_returns_source_transparency(self):
         async def fake_rss(client, url, params=None):
             if "trends.google.com" in url:
