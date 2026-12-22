@@ -2,6 +2,7 @@
 import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+env.backends.onnx.wasm.numThreads = 1;
 let transcriber;
 self.onmessage = async (event) => {
   const { id, audio, language } = event.data || {};
