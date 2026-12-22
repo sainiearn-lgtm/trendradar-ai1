@@ -75,7 +75,10 @@
         const result=data.result||{};wordChunks=Array.isArray(result.chunks)?result.chunks:[];
         byId("veTranscript").value=result.text||wordChunks.map(x=>x.text||"").join("").trim();
         byId("veProgressBar").style.width="100%";byId("veTranscribeBtn").disabled=false;
-        setAiStatus("Transcription complete. Transcript edit kar sakte hain.");updateSubtitlePreview();
+        setAiStatus(data.timingMode==="estimated"
+          ? "Transcription complete. Word timings segment duration se estimate ki gayi hain; subtitle timing ko preview mein check karein."
+          : "Transcription complete. Transcript edit kar sakte hain.");
+        updateSubtitlePreview();
       } else if(data.type==="error"){
         byId("veTranscribeBtn").disabled=false;setAiStatus("Transcription error: "+data.message,true);
       }
