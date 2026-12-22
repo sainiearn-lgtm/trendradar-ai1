@@ -165,13 +165,91 @@
     caption.hidden=!caption.textContent;
   }
 
-  function initAdvanced() {
+
+  async function exportEditedVideo() {
+    const video=byId("vePreview"),button=byId("veExportBtn"),file=byId("veFileInput").files&&byId("veFileInput").files[0];
+    if(!file||!Number.isFinite(video.duration))return setAiStatus("Pehle video load karein.",true);
+    if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return setAiStatus("Is browser mein local video export supported nahi hai. Latest Chrome try karein.",true);
+    if(video.duration>600)return setAiStatus("Mobile browser stability ke liye 10 minute se chhoti video export karein.",true);
+    const ratio=byId("veOutputRatio").value;
+    let width=720,height=1280;
+    if(ratio==="16:9"){width=1280;height=720;}
+    else if(ratio==="original"){width=Math.min(1920,video.videoWidth);height=Math.round(width*video.videoHeight/video.videoWidth);}
+    const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d",{alpha:false});
+    if(!ctx)return setAiStatus("Canvas start nahi ho paya.",true);
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return setAiStatus("Audio export ke liye Web Audio supported nahi.",true);
+    button.disabled=true;setAiStatus("Browser mein video render ho rahi hai. Tab ko open rakhein…");
+    const audioCtx=new Ctx(),source=audioCtx.createMediaElementSource(video),destination=audioCtx.createMediaStreamDestination();
+    source.connect(destination);source.connect(audioCtx.destination);
+    const stream=canvas.captureStream(30);
+    destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+    const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    const mime=types.find(type=>MediaRecorder.isTypeSupported(type))||"";
+    let recorder;
+    try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);}
+    catch(error){button.disabled=false;await audioCtx.close();return setAiStatus("Recorder start nahi hua: "+error.message,true);}
+    const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const stopped=new Promise(resolve=>{recorder.onstop=resolve;recorder.onerror=resolve;});
+    const selectedCuts=silenceCuts.filter(c=>c.keep).sort((a,b)=>a.start-b.start);
+    let cancelled=false,frame=0;
+    const draw=()=>{
+      const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(width/vw,height/vh),dw=vw*scale,dh=vh*scale;
+      ctx.fillStyle="#000";ctx.fillRect(0,0,width,height);
+      const zoom=Number(byId("veZoom").value)/100;
+      const sw=dw*zoom,sh=dh*zoom;ctx.drawImage(video,(width-sw)/2,(height-sh)/2,sw,sh);
+      const now=video.currentTime;
+      let caption="";
+      if(wordChunks.length){
+        const active=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[1]!=null&&now>=x.timestamp[0]&&now<=x.timestamp[1]);
+        if(byId("veSubtitleMode").value==="word")caption=active.map(x=>(x.text||"").trim()).join(" ").trim();
+        else {
+          const candidates=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[0]<=now+2&&x.timestamp[1]>=now-4);
+          for(let i=candidates.length-1;i>=0;i--){caption=(candidates[i].text||"")+caption;if(/[.!?।]/.test(candidates[i].text||""))break;}
+          caption=caption.trim();
+        }
+      }
+      if(caption){
+        const font=Number(byId("veFontSize").value),y=height*Number(byId("veSubtitlePosition").value)/100;
+        ctx.font="900 "+font+"px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        const maxWidth=width*.88,words=caption.split(/\s+/);let lines=[],line="";
+        words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
+        const style=byId("veSubtitleStyle").value;ctx.lineWidth=Math.max(3,font*.12);ctx.strokeStyle="rgba(0,0,0,.9)";ctx.fillStyle=style==="clean"?"#fff":style==="bold"?"#fff":style==="karaoke"?"#fff":"#ffe44d";
+        lines.slice(0,3).forEach((line,i)=>{const yy=y+(i-(Math.min(lines.length,3)-1)/2)*font*1.2;ctx.strokeText(line,width/2,yy);ctx.fillText(line,width/2,yy);});
+      }
+    };
+    try{
+      await audioCtx.resume();video.currentTime=0;await video.play();
+      recorder.start(500);
+      await new Promise(resolve=>{
+        const tick=()=>{
+          if(cancelled||video.ended){resolve();return;}
+          const cut=selectedCuts.find(c=>video.currentTime>=c.start&&video.currentTime<c.end);
+          if(cut){video.currentTime=cut.end;draw();}
+          else draw();
+          byId("veAiStatus").textContent="Rendering "+Math.min(100,Math.round(video.currentTime/video.duration*100))+"% — device par processing";
+          frame=requestAnimationFrame(tick);
+        };tick();
+      });
+      if(recorder.state!=="inactive")recorder.stop();await stopped;
+      const blob=new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"});
+      if(!blob.size)throw new Error("Export file empty bani.");
+      const url=URL.createObjectURL(blob),link=byId("veExportDownload");
+      if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);
+      link.dataset.url=url;link.href=url;link.download="trendradar-edited-video."+(blob.type.includes("mp4")?"mp4":"webm");
+      link.textContent="Download edited "+(blob.type.includes("mp4")?"MP4":"WebM");link.hidden=false;
+      setAiStatus("Export ready. "+(blob.type.includes("mp4")?"MP4":"WebM")+" · "+formatBytes(blob.size)+". Download karein.");
+    }catch(error){if(recorder.state!=="inactive")recorder.stop();await stopped;setAiStatus("Export fail: "+error.message,true);}
+    finally{cancelAnimationFrame(frame);video.pause();stream.getTracks().forEach(t=>t.stop());source.disconnect();await audioCtx.close();button.disabled=false;}
+  }
+\n  function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
     byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
     byId("vePreview").addEventListener("timeupdate",syncCaption);
     byId("vePreview").addEventListener("seeked",syncCaption);
     ["veTranscript","veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
-    byId("veDetectSilence").addEventListener("click",detectSilence);
+    byId("veDetectSilence").addEventListener("click",detectSilence);\n    byId("veExportBtn").addEventListener("click",exportEditedVideo);
     byId("veResetEdits").addEventListener("click",()=>{
       silenceCuts=[];renderCuts();byId("veZoom").value="100";byId("vePreview").style.transform="";
       setAiStatus("Edit suggestions reset ho gaye.");
