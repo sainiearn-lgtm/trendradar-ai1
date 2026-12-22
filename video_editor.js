@@ -111,7 +111,8 @@
     preview.textContent=mode==="word"?(words.slice(0,3).join(" ")||"Subtitle preview"):(firstSentence.slice(0,100)||"Subtitle preview");
     preview.className="ve-subtitle-preview "+byId("veSubtitleStyle").value;
     preview.style.fontSize=byId("veFontSize").value+"px";
-    preview.style.paddingBottom=Math.max(4,(100-Number(byId("veSubtitlePosition").value))/2)+"px";\n    syncCaption();
+    preview.style.paddingBottom=Math.max(4,(100-Number(byId("veSubtitlePosition").value))/2)+"px";
+    syncCaption();
   }
   async function detectSilence() {
     const file=byId("veFileInput").files&&byId("veFileInput").files[0];
