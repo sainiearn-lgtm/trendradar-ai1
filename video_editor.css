@@ -1,0 +1,16 @@
+/* Browser-only Video Editor Studio — Phase 1 */
+.video-editor-studio{margin-top:18px;padding:16px;border:1px solid #b8d7ff;border-radius:14px;background:#fff}
+.video-editor-studio h3{margin:0 0 5px;color:#17263b}
+.video-editor-studio p{color:#64748b;font-size:12px;margin:5px 0 12px}
+.ve-drop{border:2px dashed #9bb9d8;border-radius:12px;padding:22px 14px;text-align:center;background:#f7faff}
+.ve-drop.dragover{border-color:#078f91;background:#effcf9}
+.ve-drop strong{display:block;color:#17263b;margin-bottom:5px}
+.ve-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ve-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ve-meta div{padding:9px;border:1px solid #dce5ef;border-radius:9px;background:#f8fafc;min-width:0}
+.ve-meta small{display:block;color:#64748b;font-size:10px}
+.ve-meta strong{display:block;color:#17263b;font-size:12px;overflow-wrap:anywhere}
+.ve-preview{display:block;width:min(100%,420px);max-height:520px;margin:14px auto 0;background:#101827;border-radius:10px}
+.ve-status{min-height:20px;margin-top:10px!important}
+.ve-status.error{color:#b42336!important}
+@media(max-width:520px){.ve-meta{grid-template-columns:1fr}.ve-drop{padding:18px 10px}}
