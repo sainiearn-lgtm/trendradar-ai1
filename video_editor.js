@@ -244,13 +244,15 @@
     }catch(error){if(recorder.state!=="inactive")recorder.stop();await stopped;setAiStatus("Export fail: "+error.message,true);}
     finally{cancelAnimationFrame(frame);video.pause();stream.getTracks().forEach(t=>t.stop());source.disconnect(destination);button.disabled=false;}
   }
-\n  function initAdvanced() {
+
+  function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
     byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
     byId("vePreview").addEventListener("timeupdate",syncCaption);
     byId("vePreview").addEventListener("seeked",syncCaption);
     ["veTranscript","veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
-    byId("veDetectSilence").addEventListener("click",detectSilence);\n    byId("veExportBtn").addEventListener("click",exportEditedVideo);
+    byId("veDetectSilence").addEventListener("click",detectSilence);
+    byId("veExportBtn").addEventListener("click",exportEditedVideo);
     byId("veResetEdits").addEventListener("click",()=>{
       silenceCuts=[];renderCuts();byId("veZoom").value="100";byId("vePreview").style.transform="";
       setAiStatus("Edit suggestions reset ho gaye.");
