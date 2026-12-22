@@ -5,7 +5,7 @@
   const MAX_BYTES = 500 * 1024 * 1024;
   const ALLOWED_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
   const ALLOWED_EXTENSIONS = new Set(["mp4", "webm", "mov"]);
-  let objectUrl = "", worker = null, wordChunks = [], silenceCuts = [];
+  let objectUrl = "", worker = null, wordChunks = [], silenceCuts = [], exportAudioContext = null, exportAudioSource = null;
 
   function validateVideoFile(file) {
     if (!file) return {ok:false,message:"Pehle video file select karein."};
@@ -181,8 +181,9 @@
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return setAiStatus("Audio export ke liye Web Audio supported nahi.",true);
     button.disabled=true;setAiStatus("Browser mein video render ho rahi hai. Tab ko open rakhein…");
-    const audioCtx=new Ctx(),source=audioCtx.createMediaElementSource(video),destination=audioCtx.createMediaStreamDestination();
-    source.connect(destination);source.connect(audioCtx.destination);
+    if(!exportAudioContext) { exportAudioContext=new Ctx(); exportAudioSource=exportAudioContext.createMediaElementSource(video); exportAudioSource.connect(exportAudioContext.destination); }
+    const audioCtx=exportAudioContext,source=exportAudioSource,destination=audioCtx.createMediaStreamDestination();
+    source.connect(destination);
     const stream=canvas.captureStream(30);
     destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
     const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
@@ -241,7 +242,7 @@
       link.textContent="Download edited "+(blob.type.includes("mp4")?"MP4":"WebM");link.hidden=false;
       setAiStatus("Export ready. "+(blob.type.includes("mp4")?"MP4":"WebM")+" · "+formatBytes(blob.size)+". Download karein.");
     }catch(error){if(recorder.state!=="inactive")recorder.stop();await stopped;setAiStatus("Export fail: "+error.message,true);}
-    finally{cancelAnimationFrame(frame);video.pause();stream.getTracks().forEach(t=>t.stop());source.disconnect();await audioCtx.close();button.disabled=false;}
+    finally{cancelAnimationFrame(frame);video.pause();stream.getTracks().forEach(t=>t.stop());source.disconnect(destination);button.disabled=false;}
   }
 \n  function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
