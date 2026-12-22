@@ -64,6 +64,7 @@
       byId("veFileSize").textContent = formatBytes(file.size);
       byId("veDuration").textContent = "Reading…";
       byId("veResolution").textContent = "Reading…";
+      byId("veWorkspace").hidden = false;
       video.onloadedmetadata = () => {
         byId("veDuration").textContent = formatDuration(video.duration);
         byId("veResolution").textContent = video.videoWidth + " × " + video.videoHeight;
