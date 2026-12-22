@@ -32,3 +32,4 @@
 .ve-player .ve-preview{width:100%;margin:0;max-height:520px;border-radius:10px}
 .ve-caption{position:absolute;left:5%;right:5%;bottom:22%;padding:5px 8px;text-align:center;color:#ffe44d;font-weight:900;line-height:1.15;text-shadow:2px 3px 3px #000;overflow-wrap:anywhere;pointer-events:none}
 .ve-caption.bold{color:#fff;text-transform:uppercase}.ve-caption.clean{color:#fff;font-weight:600}.ve-caption.karaoke{color:#fff;text-decoration:underline;text-decoration-color:#ffe44d}
+.ve-workspace #veExportDownload{display:inline-block;margin:5px 0 10px;text-decoration:none}.ve-workspace #veExportBtn{white-space:normal}
