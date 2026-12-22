@@ -1345,15 +1345,6 @@ aiButton.addEventListener("click", async () => {
     }
   }
 
-  function getSubtitleChunk(caption, progress) {
-    const words = String(caption || "").trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return "";
-    const chunks = [];
-    for (let i = 0; i < words.length; i += 6) chunks.push(words.slice(i, i + 6).join(" "));
-    const index = Math.min(chunks.length - 1, Math.floor(Math.max(0, Math.min(.999, progress)) * chunks.length));
-    return chunks[index];
-  }
-
   // ---- Video look v2: Reels-style subtitles, transitions, varied motion, hook and end card ----
   const VIDEO_END_CARD_SECONDS = 2.5;
   const VIDEO_HOOK_SECONDS = 3;
