@@ -86,6 +86,7 @@
   async function transcribeLocally() {
     const file=byId("veFileInput").files&&byId("veFileInput").files[0];
     if(!file)return setAiStatus("Pehle video select karein.",true);
+    if(byId("vePreview").duration>600)return setAiStatus("Mobile browser par transcription ke liye 10 minute se chhoti video select karein.",true);
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return setAiStatus("Is browser mein audio decoding supported nahi.",true);
     const button=byId("veTranscribeBtn");button.disabled=true;
@@ -190,7 +191,7 @@
     const mime=types.find(type=>MediaRecorder.isTypeSupported(type))||"";
     let recorder;
     try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);}
-    catch(error){button.disabled=false;await audioCtx.close();return setAiStatus("Recorder start nahi hua: "+error.message,true);}
+    catch(error){button.disabled=false;source.disconnect(destination);return setAiStatus("Recorder start nahi hua: "+error.message,true);}
     const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
     const stopped=new Promise(resolve=>{recorder.onstop=resolve;recorder.onerror=resolve;});
     const selectedCuts=silenceCuts.filter(c=>c.keep).sort((a,b)=>a.start-b.start);
