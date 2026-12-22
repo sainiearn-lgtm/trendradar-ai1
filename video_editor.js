@@ -105,9 +105,9 @@
     }catch(error){button.disabled=false;setAiStatus("Audio decode nahi ho payi: "+error.message,true);}
   }
   function updateSubtitlePreview() {
-    const text=(byId("veTranscript").value||"").trim(),words=text.split(/\\s+/).filter(Boolean);
+    const text=(byId("veTranscript").value||"").trim(),words=text.split(/\s+/).filter(Boolean);
     const mode=byId("veSubtitleMode").value,preview=byId("veSubtitlePreview");
-    const firstSentence=(text.match(/^[\\s\\S]*?[.!?।](?:\\s|$)/)||[text])[0];
+    const firstSentence=(text.match(/^[\s\S]*?[.!?।](?:\s|$)/)||[text])[0];
     preview.textContent=mode==="word"?(words.slice(0,3).join(" ")||"Subtitle preview"):(firstSentence.slice(0,100)||"Subtitle preview");
     preview.className="ve-subtitle-preview "+byId("veSubtitleStyle").value;
     preview.style.fontSize=byId("veFontSize").value+"px";
@@ -164,9 +164,12 @@
     caption.style.bottom=byId("veSubtitlePosition").value+"%";
     caption.hidden=!caption.textContent;
   }
-\n  function initAdvanced() {
+
+  function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
-    byId("veTranscribeBtn").addEventListener("click",transcribeLocally);\n    byId("vePreview").addEventListener("timeupdate",syncCaption);\n    byId("vePreview").addEventListener("seeked",syncCaption);
+    byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
+    byId("vePreview").addEventListener("timeupdate",syncCaption);
+    byId("vePreview").addEventListener("seeked",syncCaption);
     ["veTranscript","veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
     byId("veDetectSilence").addEventListener("click",detectSilence);
     byId("veResetEdits").addEventListener("click",()=>{
