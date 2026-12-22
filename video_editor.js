@@ -111,7 +111,7 @@
     preview.textContent=mode==="word"?(words.slice(0,3).join(" ")||"Subtitle preview"):(firstSentence.slice(0,100)||"Subtitle preview");
     preview.className="ve-subtitle-preview "+byId("veSubtitleStyle").value;
     preview.style.fontSize=byId("veFontSize").value+"px";
-    preview.style.paddingBottom=Math.max(4,(100-Number(byId("veSubtitlePosition").value))/2)+"px";
+    preview.style.paddingBottom=Math.max(4,(100-Number(byId("veSubtitlePosition").value))/2)+"px";\n    syncCaption();
   }
   async function detectSilence() {
     const file=byId("veFileInput").files&&byId("veFileInput").files[0];
@@ -144,9 +144,28 @@
       label.append(check,span);box.append(label);
     });
   }
-  function initAdvanced() {
+
+  function syncCaption() {
+    const video=byId("vePreview"),caption=byId("veCaption");
+    if(!video||!caption||!wordChunks.length){caption.hidden=true;return;}
+    const time=video.currentTime,active=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[1]!=null&&time>=x.timestamp[0]&&time<=x.timestamp[1]);
+    if(!active.length){caption.hidden=true;return;}
+    let words=active.map(x=>(x.text||"").trim()).filter(Boolean);
+    if(byId("veSubtitleMode").value==="sentence"){
+      const all=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[0]<=time+2&&x.timestamp[1]>=time-4);
+      words=all.map(x=>(x.text||"").trim()).filter(Boolean);
+      let text="";
+      for(let i=all.length-1;i>=0;i--){text=(all[i].text||"")+text;if(/[.!?।]/.test(all[i].text||""))break;}
+      caption.textContent=(text||words.join("")).trim();
+    } else caption.textContent=words.slice(-1)[0]||"";
+    caption.className="ve-caption "+byId("veSubtitleStyle").value;
+    caption.style.fontSize=byId("veFontSize").value+"px";
+    caption.style.bottom=byId("veSubtitlePosition").value+"%";
+    caption.hidden=!caption.textContent;
+  }
+\n  function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
-    byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
+    byId("veTranscribeBtn").addEventListener("click",transcribeLocally);\n    byId("vePreview").addEventListener("timeupdate",syncCaption);\n    byId("vePreview").addEventListener("seeked",syncCaption);
     ["veTranscript","veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
     byId("veDetectSilence").addEventListener("click",detectSilence);
     byId("veResetEdits").addEventListener("click",()=>{
