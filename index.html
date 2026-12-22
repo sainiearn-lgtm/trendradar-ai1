@@ -616,6 +616,11 @@
               <label>Preview zoom <input id="veZoom" type="range" min="100" max="150" value="100"></label>
               <button class="btn secondary" id="veResetEdits" type="button">Reset suggestions</button>
             </div>
+            <div class="ve-row">
+              <label>Export ratio <select id="veOutputRatio"><option value="9:16">Vertical 9:16</option><option value="16:9">Landscape 16:9</option><option value="original">Original ratio</option></select></label>
+              <button class="btn" id="veExportBtn" type="button">Render edited video in browser</button>
+            </div>
+            <a id="veExportDownload" class="btn secondary" hidden download>Download edited video</a>
             <p class="ve-status" id="veEditStatus" role="status">Manual controls: transcript, subtitle mode/style, zoom aur silence-cut suggestions.</p>
             <p class="ve-note">Editing controls aur cut suggestions local hain. Final cut-and-export rendering abhi agle export phase ka kaam hai; original file par koi destructive change nahi hota.</p>
           </div>
