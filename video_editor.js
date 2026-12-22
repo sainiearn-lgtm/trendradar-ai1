@@ -73,11 +73,16 @@
         setAiStatus((p.status||"Whisper model browser mein load ho raha hai…")+(Number.isFinite(pct)?" "+Math.round(pct)+"%":""));
       } else if(data.type==="complete"){
         const result=data.result||{};wordChunks=Array.isArray(result.chunks)?result.chunks:[];
-        byId("veTranscript").value=result.text||wordChunks.map(x=>x.text||"").join("").trim();
+        const transcript=(result.text||wordChunks.map(x=>x.text||"").join(" ")).trim();
+        byId("veTranscript").value=transcript;
         byId("veProgressBar").style.width="100%";byId("veTranscribeBtn").disabled=false;
-        setAiStatus(data.timingMode==="estimated"
-          ? "Transcription complete. Word timings segment duration se estimate ki gayi hain; subtitle timing ko preview mein check karein."
-          : "Transcription complete. Transcript edit kar sakte hain.");
+        if(!transcript||!wordChunks.length){
+          setAiStatus("Voice clear detect nahi hui. Language Auto/Hindi/English badal kar, volume badhakar ya chhoti clip upload karke try karein.",true);
+        } else {
+          setAiStatus(data.timingMode==="estimated"
+            ? "Voice detect ho gayi. Word timings estimate hain; subtitle timing preview mein check karein."
+            : "Voice detect ho gayi. Transcript edit kar sakte hain.");
+        }
         updateSubtitlePreview();
       } else if(data.type==="error"){
         byId("veTranscribeBtn").disabled=false;setAiStatus("Transcription error: "+data.message,true);
@@ -98,7 +103,8 @@
   async function transcribeLocally() {
     const file=byId("veFileInput").files&&byId("veFileInput").files[0];
     if(!file)return setAiStatus("Pehle video select karein.",true);
-    if(byId("vePreview").duration>600)return setAiStatus("Mobile browser par transcription ke liye 10 minute se chhoti video select karein.",true);
+    if(!Number.isFinite(byId("vePreview").duration)||byId("vePreview").readyState<1)return setAiStatus("Video metadata abhi load nahi hui. 2 second rukkar dobara try karein.",true);
+    if(byId("vePreview").duration>180)return setAiStatus("Mobile browser par reliable voice detection ke liye 3 minute se chhoti video select karein.",true);
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return setAiStatus("Is browser mein audio decoding supported nahi.",true);
     const button=byId("veTranscribeBtn");button.disabled=true;
@@ -106,16 +112,23 @@
     setAiStatus("Transcription start ho rahi hai…");
     try{
       setAiStatus("Audio browser memory mein decode ho rahi hai…");
-      const context=new Ctx(),buffer=await context.decodeAudioData(await file.arrayBuffer());
+      const context=new Ctx();
+      let buffer;
+      try { buffer=await context.decodeAudioData(await file.arrayBuffer()); }
+      finally { if(context.state!=="closed") await context.close(); }
+      if(!buffer||!buffer.length||!buffer.numberOfChannels)throw new Error("Video mein readable audio track nahi mila. Audio ke saath video upload karein.");
       const targetRate=16000,mono=new Float32Array(Math.ceil(buffer.duration*targetRate));
       const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
       const ratio=buffer.sampleRate/targetRate;
+      let peak=0,energy=0;
       for(let i=0;i<mono.length;i++){
         const pos=i*ratio,a=Math.floor(pos),b=Math.min(a+1,buffer.length-1),f=pos-a;
-        let sample=0;channels.forEach(ch=>sample+=ch[a]*(1-f)+ch[b]*f);mono[i]=sample/channels.length;
+        let sample=0;for(const ch of channels)sample+=ch[a]*(1-f)+ch[b]*f;
+        sample/=channels.length;mono[i]=sample;const abs=Math.abs(sample);if(abs>peak)peak=abs;energy+=sample*sample;
       }
-      await context.close();setAiStatus("Whisper Tiny model browser mein load/download ho raha hai. Pehli baar kaafi waqt lag sakta hai…");
-      setAiStatus("AI model worker start ho raha hai…");
+      const rms=Math.sqrt(energy/Math.max(1,mono.length));
+      if(peak<0.002||rms<0.0005)throw new Error("Audio bahut low ya silent lag rahi hai. Video ka volume check karke dobara upload karein.");
+      setAiStatus("Audio ready · "+Math.round(buffer.duration)+" sec · voice detect ho rahi hai…");
       makeWorker().postMessage({id:Date.now(),audio:mono,language:byId("veLanguage").value});
     }catch(error){
       button.disabled=false;
@@ -190,83 +203,120 @@
   }
 
 
+  function waitForMediaEvent(target, eventName, timeoutMs=10000) {
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{cleanup();reject(new Error("Video "+eventName+" event timeout. Video file dobara load karke try karein."));},timeoutMs);
+      const cleanup=()=>{clearTimeout(timer);target.removeEventListener(eventName,onEvent);target.removeEventListener("error",onError);};
+      const onEvent=()=>{cleanup();resolve();};
+      const onError=()=>{cleanup();reject(new Error("Video playback error: "+(target.error&&target.error.message||"unsupported media")));};
+      target.addEventListener(eventName,onEvent,{once:true});target.addEventListener("error",onError,{once:true});
+    });
+  }
+
   async function exportEditedVideo() {
     const video=byId("vePreview"),button=byId("veExportBtn"),file=byId("veFileInput").files&&byId("veFileInput").files[0];
-    if(!file||!Number.isFinite(video.duration))return setAiStatus("Pehle video load karein.",true);
+    if(!file||!Number.isFinite(video.duration)||video.readyState<2)return setAiStatus("Pehle video load hone dein, phir render karein.",true);
     if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return setAiStatus("Is browser mein local video export supported nahi hai. Latest Chrome try karein.",true);
     if(video.duration>600)return setAiStatus("Mobile browser stability ke liye 10 minute se chhoti video export karein.",true);
     const ratio=byId("veOutputRatio").value;
     let width=720,height=1280;
     if(ratio==="16:9"){width=1280;height=720;}
     else if(ratio==="original"){width=Math.min(1920,video.videoWidth);height=Math.round(width*video.videoHeight/video.videoWidth);}
+    if(!video.videoWidth||!video.videoHeight)return setAiStatus("Video dimensions read nahi hui. Video dobara load karein.",true);
     const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext("2d",{alpha:false});
     if(!ctx)return setAiStatus("Canvas start nahi ho paya.",true);
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!Ctx)return setAiStatus("Audio export ke liye Web Audio supported nahi.",true);
     button.disabled=true;setAiStatus("Browser mein video render ho rahi hai. Tab ko open rakhein…");
-    if(!exportAudioContext) { exportAudioContext=new Ctx(); exportAudioSource=exportAudioContext.createMediaElementSource(video); exportAudioSource.connect(exportAudioContext.destination); }
-    const audioCtx=exportAudioContext,source=exportAudioSource,destination=audioCtx.createMediaStreamDestination();
-    source.connect(destination);
-    const stream=canvas.captureStream(30);
-    destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
-    const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-    const mime=types.find(type=>MediaRecorder.isTypeSupported(type))||"";
-    let recorder;
-    try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);}
-    catch(error){button.disabled=false;source.disconnect(destination);return setAiStatus("Recorder start nahi hua: "+error.message,true);}
-    const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-    const stopped=new Promise(resolve=>{recorder.onstop=resolve;recorder.onerror=resolve;});
-    const selectedCuts=silenceCuts.filter(c=>c.keep).sort((a,b)=>a.start-b.start);
-    let cancelled=false,frame=0;
-    const draw=()=>{
-      const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(width/vw,height/vh),dw=vw*scale,dh=vh*scale;
-      ctx.fillStyle="#000";ctx.fillRect(0,0,width,height);
-      const zoom=Number(byId("veZoom").value)/100;
-      const sw=dw*zoom,sh=dh*zoom;ctx.drawImage(video,(width-sw)/2,(height-sh)/2,sw,sh);
-      const now=video.currentTime;
-      let caption="";
-      if(wordChunks.length){
-        const active=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[1]!=null&&now>=x.timestamp[0]&&now<=x.timestamp[1]);
-        if(byId("veSubtitleMode").value==="word")caption=active.map(x=>(x.text||"").trim()).join(" ").trim();
-        else {
-          const candidates=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[0]<=now+2&&x.timestamp[1]>=now-4);
-          for(let i=candidates.length-1;i>=0;i--){caption=(candidates[i].text||"")+caption;if(/[.!?।]/.test(candidates[i].text||""))break;}
-          caption=caption.trim();
-        }
-      }
-      if(caption){
-        const font=Number(byId("veFontSize").value),y=height*Number(byId("veSubtitlePosition").value)/100;
-        ctx.font="900 "+font+"px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-        const maxWidth=width*.88,words=caption.split(/\s+/);let lines=[],line="";
-        words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
-        const style=byId("veSubtitleStyle").value;ctx.lineWidth=Math.max(3,font*.12);ctx.strokeStyle="rgba(0,0,0,.9)";ctx.fillStyle=style==="clean"?"#fff":style==="bold"?"#fff":style==="karaoke"?"#fff":"#ffe44d";
-        lines.slice(0,3).forEach((line,i)=>{const yy=y+(i-(Math.min(lines.length,3)-1)/2)*font*1.2;ctx.strokeText(line,width/2,yy);ctx.fillText(line,width/2,yy);});
-      }
-    };
+    let stream=null,recorder=null,destination=null,frame=0;
     try{
-      await audioCtx.resume();video.currentTime=0;await video.play();
+      if(!exportAudioContext||exportAudioContext.state==="closed"){
+        exportAudioContext=new Ctx();
+        exportAudioSource=exportAudioContext.createMediaElementSource(video);
+        exportAudioSource.connect(exportAudioContext.destination);
+      }
+      const audioCtx=exportAudioContext,source=exportAudioSource;
+      destination=audioCtx.createMediaStreamDestination();
+      source.connect(destination);
+      stream=canvas.captureStream(30);
+      destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+      const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+      const mime=types.find(type=>MediaRecorder.isTypeSupported(type))||"";
+      recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
+      const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      const stopped=new Promise((resolve,reject)=>{
+        recorder.addEventListener("stop",resolve,{once:true});
+        recorder.addEventListener("error",()=>reject(new Error("Browser MediaRecorder error. Chrome mein dobara try karein.")),{once:true});
+      });
+      const selectedCuts=silenceCuts.filter(c=>c.keep).sort((a,b)=>a.start-b.start);
+      const draw=()=>{
+        const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(width/vw,height/vh),dw=vw*scale,dh=vh*scale;
+        ctx.fillStyle="#000";ctx.fillRect(0,0,width,height);
+        const zoom=Number(byId("veZoom").value)/100,sw=dw*zoom,sh=dh*zoom;
+        ctx.drawImage(video,(width-sw)/2,(height-sh)/2,sw,sh);
+        const now=video.currentTime;let caption="";
+        if(wordChunks.length){
+          const active=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[1]!=null&&now>=x.timestamp[0]&&now<=x.timestamp[1]);
+          if(byId("veSubtitleMode").value==="word")caption=active.map(x=>(x.text||"").trim()).join(" ").trim();
+          else{
+            const candidates=wordChunks.filter(x=>Array.isArray(x.timestamp)&&x.timestamp[0]!=null&&x.timestamp[0]<=now+2&&x.timestamp[1]>=now-4);
+            for(let i=candidates.length-1;i>=0;i--){caption=(candidates[i].text||"")+caption;if(/[.!?।]/.test(candidates[i].text||""))break;}
+            caption=caption.trim();
+          }
+        }
+        if(caption){
+          const font=Number(byId("veFontSize").value),y=height*Number(byId("veSubtitlePosition").value)/100;
+          ctx.font="900 "+font+"px Arial, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+          const maxWidth=width*.88,words=caption.split(/\s+/);let lines=[],line="";
+          words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
+          const style=byId("veSubtitleStyle").value;ctx.lineWidth=Math.max(3,font*.12);ctx.strokeStyle="rgba(0,0,0,.9)";ctx.fillStyle=style==="clean"||style==="bold"||style==="karaoke"?"#fff":"#ffe44d";
+          lines.slice(0,3).forEach((line,i)=>{const yy=y+(i-(Math.min(lines.length,3)-1)/2)*font*1.2;ctx.strokeText(line,width/2,yy);ctx.fillText(line,width/2,yy);});
+        }
+      };
+      await audioCtx.resume();
+      video.pause();video.currentTime=0;
+      if(video.currentTime!==0)await waitForMediaEvent(video,"seeked");
+      draw();
       recorder.start(500);
       await new Promise(resolve=>{
-        const tick=()=>{
-          if(cancelled||video.ended){resolve();return;}
+        let done=false;
+        const finish=()=>{if(done)return;done=true;cancelAnimationFrame(frame);resolve();};
+        video.addEventListener("ended",finish,{once:true});
+        const tick=async()=>{
+          if(done)return;
           const cut=selectedCuts.find(c=>video.currentTime>=c.start&&video.currentTime<c.end);
-          if(cut){video.currentTime=cut.end;draw();}
-          else draw();
+          if(cut){
+            video.pause();
+            const seeked=waitForMediaEvent(video,"seeked",5000);
+            video.currentTime=cut.end;
+            try{await seeked;}catch(_){finish();return;}
+            draw();
+            try{await video.play();}catch(_){finish();return;}
+          }else draw();
           byId("veAiStatus").textContent="Rendering "+Math.min(100,Math.round(video.currentTime/video.duration*100))+"% — device par processing";
           frame=requestAnimationFrame(tick);
-        };tick();
+        };
+        video.play().then(()=>{draw();frame=requestAnimationFrame(tick);}).catch(()=>finish());
       });
-      if(recorder.state!=="inactive")recorder.stop();await stopped;
+      if(recorder.state!=="inactive")recorder.stop();
+      await stopped;
       const blob=new Blob(chunks,{type:recorder.mimeType||mime||"video/webm"});
-      if(!blob.size)throw new Error("Export file empty bani.");
+      if(!blob.size)throw new Error("Export file empty bani. Browser ne recording data nahi di.");
       const url=URL.createObjectURL(blob),link=byId("veExportDownload");
       if(link.dataset.url)URL.revokeObjectURL(link.dataset.url);
       link.dataset.url=url;link.href=url;link.download="trendradar-edited-video."+(blob.type.includes("mp4")?"mp4":"webm");
       link.textContent="Download edited "+(blob.type.includes("mp4")?"MP4":"WebM");link.hidden=false;
       setAiStatus("Export ready. "+(blob.type.includes("mp4")?"MP4":"WebM")+" · "+formatBytes(blob.size)+". Download karein.");
-    }catch(error){if(recorder.state!=="inactive")recorder.stop();await stopped;setAiStatus("Export fail: "+error.message,true);}
-    finally{cancelAnimationFrame(frame);video.pause();stream.getTracks().forEach(t=>t.stop());source.disconnect(destination);button.disabled=false;}
+    }catch(error){
+      if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}
+      setAiStatus("Render fail: "+(error&&error.message?error.message:String(error)),true);
+    }finally{
+      cancelAnimationFrame(frame);video.pause();
+      if(stream)stream.getTracks().forEach(t=>t.stop());
+      if(destination&&exportAudioSource){try{exportAudioSource.disconnect(destination);}catch(_){}}
+      button.disabled=false;
+    }
   }
 
   function initAdvanced() {
