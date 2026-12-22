@@ -577,6 +577,48 @@
           <p class="ve-status" id="veStatus" role="status">Abhi koi video select nahi ki gayi.</p>
           <video class="ve-preview" id="vePreview" controls playsinline preload="metadata" hidden></video>
           <p>Privacy: video file is browser tab ke andar hi read hoti hai. Phase 1 mein koi server upload nahi hota.</p>
+          <div class="ve-workspace" id="veWorkspace" hidden>
+            <h4>Phase 2 · AI transcript & subtitles</h4>
+            <p>Whisper Tiny model pehli baar browser mein download hoga. Hindi, English aur multilingual speech supported; Hinglish ki accuracy audio par depend karegi.</p>
+            <div class="ve-row">
+              <label>Language
+                <select id="veLanguage"><option value="auto">Auto detect</option><option value="hindi">Hindi</option><option value="english">English</option></select>
+              </label>
+              <button class="btn" id="veTranscribeBtn" type="button">Transcribe in browser</button>
+            </div>
+            <div class="ve-progress" id="veProgress" hidden><span id="veProgressBar"></span></div>
+            <label class="ve-label" for="veTranscript">Editable transcript (transcription ke baad yahan sudhar sakte hain)</label>
+            <textarea id="veTranscript" rows="5" placeholder="Transcript yahan dikhega…"></textarea>
+            <div class="ve-row">
+              <label>Subtitle mode
+                <select id="veSubtitleMode"><option value="word">Word-by-word</option><option value="sentence">Sentence-by-sentence</option></select>
+              </label>
+              <label>Subtitle style
+                <select id="veSubtitleStyle"><option value="viral">Viral Yellow</option><option value="bold">Creator Bold</option><option value="clean">Professional</option><option value="karaoke">Karaoke</option></select>
+              </label>
+            </div>
+            <div class="ve-row">
+              <label>Text size <input id="veFontSize" type="range" min="18" max="54" value="34"></label>
+              <label>Vertical position <input id="veSubtitlePosition" type="range" min="55" max="90" value="78"></label>
+            </div>
+            <div class="ve-subtitle-preview" id="veSubtitlePreview">Subtitle preview</div>
+            <p class="ve-status" id="veAiStatus" role="status">Video select karke transcription shuru karein.</p>
+            <h4>Phase 4 · Automatic & manual editing</h4>
+            <div class="ve-row">
+              <button class="btn secondary" id="veDetectSilence" type="button">Detect long silence</button>
+              <label>Silence threshold
+                <select id="veSilenceThreshold"><option value="0.015">Quiet</option><option value="0.025" selected>Normal</option><option value="0.04">Strict</option></select>
+              </label>
+            </div>
+            <p class="sub">Detected silent sections are suggestions only. Uncheck a cut to keep that section. Original video is never overwritten.</p>
+            <div id="veCuts" class="ve-cuts">No silence suggestions yet.</div>
+            <div class="ve-row">
+              <label>Preview zoom <input id="veZoom" type="range" min="100" max="150" value="100"></label>
+              <button class="btn secondary" id="veResetEdits" type="button">Reset suggestions</button>
+            </div>
+            <p class="ve-status" id="veEditStatus" role="status">Manual controls: transcript, subtitle mode/style, zoom aur silence-cut suggestions.</p>
+            <p class="ve-note">Editing controls aur cut suggestions local hain. Final cut-and-export rendering abhi agle export phase ka kaam hai; original file par koi destructive change nahi hota.</p>
+          </div>
         </div>
       </div>
     </section>
