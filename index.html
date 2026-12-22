@@ -17,6 +17,7 @@
   <meta name="twitter:title" content="TrendRadar AI — Live Trends & Creator Intelligence" />
   <meta name="twitter:description" content="Discover trend signals and turn useful topics into creator-ready video scripts." />
   <meta name="application-name" content="TrendRadar AI" />
+  <script src="video_editor.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,6 +31,7 @@
   }
   
 </script>
+  <link rel="stylesheet" href="video_editor.css" />
   <style>
     :root {
       --bg: #0b1424; --panel: #14243a; --panel2: #1a2e49;
@@ -553,6 +555,28 @@
           <div id="videoMessage" class="message" role="status" style="margin-top:10px">Pehle voiceover generate karo aur har scene ke liye image select karo.</div>
           <video id="videoPreview" class="video-preview" controls playsinline hidden></video>
           <a id="downloadVideo" class="btn secondary video-download" hidden>⬇ Download video</a>
+        </div>
+        <div class="video-editor-studio" id="videoEditorStudio">
+          <h3>✂️ AI Video Editor Studio · Phase 1</h3>
+          <p>Apni existing video browser mein open karke preview karein. Is phase mein file Render server par upload nahi hoti.</p>
+          <div class="ve-drop" id="veDrop">
+            <strong>Video yahan drop karein</strong>
+            <span class="sub">Ya device se MP4, WebM, MOV choose karein · Maximum 500 MB</span>
+            <div class="ve-actions">
+              <label class="btn" for="veFileInput">Choose video</label>
+              <input id="veFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden />
+              <button class="btn secondary" id="veClearBtn" type="button">Clear video</button>
+            </div>
+          </div>
+          <div class="ve-meta" aria-live="polite">
+            <div><small>FILE</small><strong id="veFileName">—</strong></div>
+            <div><small>SIZE</small><strong id="veFileSize">—</strong></div>
+            <div><small>DURATION</small><strong id="veDuration">—</strong></div>
+            <div><small>RESOLUTION</small><strong id="veResolution">—</strong></div>
+          </div>
+          <p class="ve-status" id="veStatus" role="status">Abhi koi video select nahi ki gayi.</p>
+          <video class="ve-preview" id="vePreview" controls playsinline preload="metadata" hidden></video>
+          <p>Privacy: video file is browser tab ke andar hi read hoti hai. Phase 1 mein koi server upload nahi hota.</p>
         </div>
       </div>
     </section>
