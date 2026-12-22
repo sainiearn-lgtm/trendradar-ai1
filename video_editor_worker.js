@@ -10,7 +10,7 @@ function expandSegmentTimestamps(chunks) {
   for (const chunk of chunks || []) {
     const timestamp = chunk.timestamp;
     if (!Array.isArray(timestamp) || timestamp[0] == null || timestamp[1] == null) continue;
-    const parts = String(chunk.text || "").trim().split(/\\s+/).filter(Boolean);
+    const parts = String(chunk.text || "").trim().split(/\s+/).filter(Boolean);
     if (!parts.length) continue;
     const weights = parts.map(word => Math.max(1, word.length));
     const total = weights.reduce((sum, weight) => sum + weight, 0);
