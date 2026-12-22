@@ -80,7 +80,16 @@
         byId("veTranscribeBtn").disabled=false;setAiStatus("Transcription error: "+data.message,true);
       }
     };
-    worker.onerror=e=>{byId("veTranscribeBtn").disabled=false;setAiStatus("AI worker start nahi hua: "+e.message,true);};
+    worker.onerror=e=>{
+      byId("veTranscribeBtn").disabled=false;
+      setAiStatus("AI worker load nahi hua. Internet/CDN connection check karein, phir page reload karke retry karein. "+(e.message||""),true);
+      if(worker){worker.terminate();worker=null;}
+      e.preventDefault();
+    };
+    worker.onmessageerror=()=>{
+      byId("veTranscribeBtn").disabled=false;
+      setAiStatus("AI worker se response read nahi hua. Page reload karke dobara try karein.",true);
+    };
     return worker;
   }
   async function transcribeLocally() {
@@ -91,6 +100,7 @@
     if(!Ctx)return setAiStatus("Is browser mein audio decoding supported nahi.",true);
     const button=byId("veTranscribeBtn");button.disabled=true;
     byId("veProgress").hidden=false;byId("veProgressBar").style.width="2%";
+    setAiStatus("Transcription start ho rahi hai…");
     try{
       setAiStatus("Audio browser memory mein decode ho rahi hai…");
       const context=new Ctx(),buffer=await context.decodeAudioData(await file.arrayBuffer());
@@ -102,8 +112,12 @@
         let sample=0;channels.forEach(ch=>sample+=ch[a]*(1-f)+ch[b]*f);mono[i]=sample/channels.length;
       }
       await context.close();setAiStatus("Whisper Tiny model browser mein load/download ho raha hai. Pehli baar kaafi waqt lag sakta hai…");
+      setAiStatus("AI model worker start ho raha hai…");
       makeWorker().postMessage({id:Date.now(),audio:mono,language:byId("veLanguage").value});
-    }catch(error){button.disabled=false;setAiStatus("Audio decode nahi ho payi: "+error.message,true);}
+    }catch(error){
+      button.disabled=false;
+      setAiStatus("Transcription start nahi ho payi: "+(error&&error.message?error.message:String(error)),true);
+    }
   }
   function syncEditedTranscript() {
     if(!wordChunks.length)return;
@@ -254,7 +268,13 @@
 
   function initAdvanced() {
     if(!byId("veTranscribeBtn"))return;
-    byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
+    byId("veTranscribeBtn").addEventListener("click",()=>{
+      setAiStatus("Button click receive hua. Transcription start ho rahi hai…");
+      transcribeLocally().catch(error=>{
+        byId("veTranscribeBtn").disabled=false;
+        setAiStatus("Transcription error: "+(error&&error.message?error.message:String(error)),true);
+      });
+    });
     byId("vePreview").addEventListener("timeupdate",syncCaption);
     byId("vePreview").addEventListener("seeked",syncCaption);
     byId("veTranscript").addEventListener("input",()=>{syncEditedTranscript();updateSubtitlePreview();});
