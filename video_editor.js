@@ -105,6 +105,12 @@
       makeWorker().postMessage({id:Date.now(),audio:mono,language:byId("veLanguage").value});
     }catch(error){button.disabled=false;setAiStatus("Audio decode nahi ho payi: "+error.message,true);}
   }
+  function syncEditedTranscript() {
+    if(!wordChunks.length)return;
+    const tokens=(byId("veTranscript").value||"").trim().split(/\s+/).filter(Boolean);
+    if(!tokens.length){wordChunks=[];syncCaption();return;}
+    wordChunks=wordChunks.map((chunk,index)=>({...chunk,text:tokens[Math.min(tokens.length-1,Math.floor(index*tokens.length/wordChunks.length))]}));
+  }
   function updateSubtitlePreview() {
     const text=(byId("veTranscript").value||"").trim(),words=text.split(/\s+/).filter(Boolean);
     const mode=byId("veSubtitleMode").value,preview=byId("veSubtitlePreview");
@@ -251,7 +257,8 @@
     byId("veTranscribeBtn").addEventListener("click",transcribeLocally);
     byId("vePreview").addEventListener("timeupdate",syncCaption);
     byId("vePreview").addEventListener("seeked",syncCaption);
-    ["veTranscript","veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
+    byId("veTranscript").addEventListener("input",()=>{syncEditedTranscript();updateSubtitlePreview();});
+    ["veSubtitleMode","veSubtitleStyle","veFontSize","veSubtitlePosition"].forEach(id=>byId(id).addEventListener("input",updateSubtitlePreview));
     byId("veDetectSilence").addEventListener("click",detectSilence);
     byId("veExportBtn").addEventListener("click",exportEditedVideo);
     byId("veResetEdits").addEventListener("click",()=>{
